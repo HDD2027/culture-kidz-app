@@ -1,0 +1,72 @@
+{
+  "site": {
+    "name": "Culture Kidz Youth Ministry",
+    "welcome": "A place for young people to grow in faith, find their voice and belong. Parents and visitors, you are welcome here.",
+    "about": "Culture Kidz is our church’s youth ministry for kids and teens. We worship together, dig into the Word, serve our community and celebrate the gifts God put in every young person.",
+    "mission": "To raise up young people who know who they are in Christ, love their community and lead with confidence.",
+    "schedule": "Sundays: Youth worship during morning service\nWednesdays: Youth Bible study, 6:30 PM",
+    "address": "Youth entrance, main church building",
+    "email": "",
+    "phone": "",
+    "facebook": "",
+    "instagram": "",
+    "tiktok": "",
+    "youtube": "",
+    "logo": ""
+  },
+  "posts": [
+    {
+      "id": "p1",
+      "kind": "Weekly",
+      "title": "Know your worth",
+      "date": "2026-11-23",
+      "body": "This week we’re talking about identity: who God says you are, before the world tells you anything else. Read Psalm 139 with your family this week.",
+      "img": ""
+    },
+    {
+      "id": "p2",
+      "kind": "Daily",
+      "title": "Monday encouragement",
+      "date": "2026-11-23",
+      "body": "You were made on purpose, for a purpose. Speak one kind word to someone today.",
+      "img": ""
+    },
+    {
+      "id": "p3",
+      "kind": "Daily",
+      "title": "Tuesday challenge",
+      "date": "2026-11-24",
+      "body": "Thank a teacher, coach or parent today, out loud.",
+      "img": ""
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "title": "Christmas showcase rehearsal",
+      "date": "2026-12-05",
+      "time": "10:00 AM",
+      "place": "Fellowship hall",
+      "details": "All performers, dancers and choir members."
+    },
+    {
+      "id": "e2",
+      "title": "Youth Christmas showcase",
+      "date": "2026-12-13",
+      "time": "5:00 PM",
+      "place": "Main sanctuary",
+      "details": "Our youth take the stage. Invite your family and friends."
+    },
+    {
+      "id": "e3",
+      "title": "New year youth kickoff",
+      "date": "2027-01-09",
+      "time": "6:00 PM",
+      "place": "Youth room",
+      "details": "Games, food, worship and goals for the new year."
+    }
+  ],
+  "spotlight": [],
+  "gallery": [],
+  "videos": []
+}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="description" content="Culture Kidz Youth Ministry of Logos &amp; Life. Weekly posts, upcoming events, youth spotlight, gallery and ways to connect.">
+<title>Culture Kidz Youth Ministry</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/icon-192.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Culture Kidz">
+<meta property="og:title" content="Culture Kidz Youth Ministry">
+<meta property="og:description" content="We are the C.U.L.T.U.R.E. Posts, events and photos from our youth.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&family=Permanent+Marker&family=Graduate&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><a class="mk" id="mk" href="index.html#home" aria-label="Home"><img src="images/mark.webp" alt=""></a><div><b id="hName">Culture Kidz</b><small>Youth Ministry of Logos &amp; Life · Est. 2016</small></div></div>
+  <nav id="nav" aria-label="Sections">
+    <a href="#home">Home</a><a href="#about">About Us</a><a href="#check-us-out">Check Us Out</a><a href="#gallery">Our Gallery</a><a href="#events">Upcoming Events</a><a href="#connect">Let's Connect</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section class="tab" id="t-home">
+  <div class="welcome">
+    <img id="homeLogo" src="images/logo.webp" alt="Culture Kidz, Youth Ministry of Logos and Life, established 2016">
+    <div>
+      <h1 id="heroTitle">Welcome home</h1>
+      <p id="heroText"></p>
+      <div class="btns"><a class="btn" href="#events">See what's coming</a><a class="btn ghost" href="#connect" style="color:#fff">Let's connect</a></div>
+    </div>
+  </div>
+  <div class="show sec" aria-roledescription="carousel" aria-label="Photo slideshow">
+    <div class="slides" id="slides" tabindex="0"></div>
+    <button class="btn sm nav-b prev" id="sPrev" aria-label="Previous photo">‹</button>
+    <button class="btn sm nav-b next" id="sNext" aria-label="Next photo">›</button>
+    <div class="dots" id="dots"></div>
+  </div>
+  <p class="note" id="slideNote"></p>
+  <div class="install" id="install"><p><b>Get the app.</b> <span id="installTxt">Add Culture Kidz to your home screen.</span></p><button class="btn sm" id="installBtn" hidden>Install</button><button class="btn sm ghost" id="installX">Not now</button></div>
+</section>
+
+<section class="tab" id="t-about">
+  <div class="about">
+    <img id="aboutLogo" src="images/logo.webp" alt="Culture Kidz, Youth Ministry of Logos and Life, established 2016">
+    <div><span class="tag">Est. 2016</span><h1>About Culture Kidz</h1><p style="color:var(--yel);font-weight:800;font-size:18px">Youth Ministry of Logos &amp; Life</p><p id="aboutText" class="body" style="font-size:18px;max-width:40em"></p></div>
+  </div>
+  <div class="sec" style="max-width:640px">
+<div class="vals"><h2>We are the <em>C<i>.</i>U<i>.</i>L<i>.</i>T<i>.</i>U<i>.</i>R<i>.</i>E<i>.</i></em></h2><ol><li><b>C</b>Christ-Centered</li><li><b>U</b>United</li><li><b>L</b>Living The Word</li><li><b>T</b>Transformed</li><li><b>U</b>Unashamed</li><li><b>R</b>Rooted</li><li><b>E</b>Equipped</li></ol></div>
+  </div>
+  <div class="cols sec">
+    <div class="panel blue"><h3>Our mission</h3><p id="mission" class="body"></p></div>
+    <div class="panel yel"><h3>When we meet</h3><p id="schedule" class="body"></p></div>
+    <div class="panel"><h3>Where to find us</h3><p id="address" class="body"></p><a class="btn sm" href="#connect">Plan a visit</a></div>
+  </div>
+</section>
+
+<section class="tab" id="t-check-us-out">
+  <h1>Check us out</h1>
+  <p style="color:var(--mute);max-width:40em">Our young people are doing big things. Celebrate them with us, then catch up on worship, messages and moments on YouTube.</p>
+  <div class="sec"><div class="hd"><h2>This week</h2><p>The weekly word for our youth</p></div><div id="weekly"></div></div>
+  <div class="sec"><div class="hd"><h2>Daily posts</h2><p>Encouragement for every day</p></div><div class="grid" id="daily"></div></div>
+  <div class="sec"><div class="hd"><h2>Youth spotlight</h2></div><div class="grid" id="spotGrid"></div></div>
+  <div class="sec"><div class="hd"><h2>Watch our videos</h2><span id="ytBtn"></span></div><div class="grid" id="videos"></div></div>
+</section>
+
+<section class="tab" id="t-gallery">
+  <h1>Our gallery</h1>
+  <p style="color:var(--mute)">Moments from services, trips and events. Tap a photo to see it bigger.</p>
+  <div class="gal sec" id="gal"></div>
+</section>
+
+<section class="tab" id="t-events">
+  <h1>Upcoming events</h1>
+  <p style="color:var(--mute)">Bring a friend. Parents and visitors are always welcome.</p>
+  <div class="sec" id="evList"></div>
+</section>
+
+<section class="tab" id="t-connect">
+  <h1>Let's connect</h1>
+  <p style="color:var(--mute);max-width:40em">Parents, members and visitors: follow along, say hello and stay in the loop.</p>
+  <div class="soc sec" id="soc"></div>
+  <div class="cols sec">
+    <div class="panel"><h3>Contact us</h3><div id="contact"></div></div>
+    <div class="panel blue"><h3>New here?</h3><p>Come as you are. Find a greeter at the youth entrance and we'll introduce you around.</p><p id="schedule2" class="body"></p></div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap"><span id="fName">Culture Kidz Youth Ministry</span> · <span>We are the C.U.L.T.U.R.E.</span> <a class="admin-link" href="admin.html">Team login</a></div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><button class="btn sm x" id="lbX">Close</button><div><img id="lbImg" alt=""><p id="lbCap"></p></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
