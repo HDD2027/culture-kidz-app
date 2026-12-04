@@ -3,7 +3,7 @@
    Content (data/content.json) and pages always try the network first,
    so new posts show up as soon as they are published.
    Change VERSION whenever you edit css/js/images so phones pick up the new files. */
-const VERSION = 'ck-v3';
+const VERSION = 'ck-v4';
 const CORE = [
   './', 'index.html', 'css/style.css', 'js/common.js', 'js/app.js',
   'images/logo.webp', 'images/bg.webp', 'images/icon-192.png', 'manifest.webmanifest'

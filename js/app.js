@@ -42,7 +42,7 @@
   const VIEWS = [
     ['home', 'Home'], ['culture', 'What is C.U.L.T.U.R.E.?'], ['village', 'Our Village'],
     ['checkin', 'Check In'], ['korner', 'Culture Korner'], ['word', 'Getting the Word'],
-    ['events', 'Upcoming Events'], ['connect', 'Let’s Get Acquainted']
+    ['events', 'News & Upcoming Events'], ['connect', 'Let’s Get Acquainted']
   ];
   function buildNav() {
     put('#nav', VIEWS.map(([id, label]) => h('a', { href: '#' + id, 'data-id': id, text: label })));
