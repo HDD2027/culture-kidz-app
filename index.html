@@ -2,105 +2,148 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C.U.L.T.U.R.E. Kidz Youth Ministry</title>
+<meta name="description" content="Culture Kidz Youth Ministry app: news, check-in, events, gallery and ways to connect.">
 <meta name="theme-color" content="#05070d">
-<meta name="description" content="Culture Kidz Youth Ministry of Logos &amp; Life. Weekly posts, upcoming events, youth spotlight, gallery and ways to connect.">
-<title>Culture Kidz Youth Ministry</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="images/icon-192.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Culture Kidz">
-<meta property="og:title" content="Culture Kidz Youth Ministry">
-<meta property="og:description" content="We are the C.U.L.T.U.R.E. Posts, events and photos from our youth.">
-<meta property="og:image" content="images/share.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&family=Permanent+Marker&family=Graduate&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header><div class="wrap">
-  <div class="brand"><a class="mk" id="mk" href="index.html#home" aria-label="Home"><img src="images/mark.webp" alt=""></a><div><b id="hName">Culture Kidz</b><small>Youth Ministry of Logos &amp; Life · Est. 2016</small></div></div>
-  <nav id="nav" aria-label="Sections">
-    <a href="#home">Home</a><a href="#about">About Us</a><a href="#check-us-out">Check Us Out</a><a href="#gallery">Our Gallery</a><a href="#events">Upcoming Events</a><a href="#connect">Let's Connect</a>
-  </nav>
-</div></header>
 
-<main class="wrap">
-<section class="tab" id="t-home">
-  <div class="welcome">
-    <img id="homeLogo" src="images/logo.webp" alt="Culture Kidz, Youth Ministry of Logos and Life, established 2016">
-    <div>
-      <h1 id="heroTitle">Welcome home</h1>
-      <p id="heroText"></p>
-      <div class="btns"><a class="btn" href="#events">See what's coming</a><a class="btn ghost" href="#connect" style="color:#fff">Let's connect</a></div>
+<header class="top">
+  <div class="brand"><span class="logo">We Are The C.U.L.T.U.R.E.</span></div>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<main id="main">
+
+  <!-- HOME -->
+  <section data-view="home">
+    <img class="home-logo" src="images/logo.webp" alt="The Culture Kidz Youth Ministry: We Are The C.U.L.T.U.R.E.">
+    <h2 class="home-welcome" id="welcome-title"></h2>
+    <p id="welcome-text"></p>
+    <p id="intro-text"></p>
+    <ul class="home-points">
+      <li><b>Let’s Get Social</b> — Visit the Culture Korner for photos and videos, follow us on social media, or reach out with a prayer request.</li>
+      <li><b>Stay Informed</b> — Find ministry announcements, rehearsal updates, and Sunday recaps so you know what’s happening and when.</li>
+      <li><b>Youth Empowerment</b> — Explore weekly Getting the Word messages with your child and visit the Culture Spotlight to celebrate what our youth are doing at church, at school, and in the community.</li>
+      <li><b>Upcoming Events</b> — Find dates and details for iWorship Youth Sundays, family outings, and other opportunities to get involved.</li>
+    </ul>
+    <p class="verse-plain">It takes a village, and we’re grateful your family is part of ours!</p>
+    <h2>Gallery</h2>
+    <div id="slider-wrap"></div>
+  </section>
+
+  <!-- WHAT IS C.U.L.T.U.R.E. -->
+  <section data-view="culture" hidden>
+    <h1>What is C.U.L.T.U.R.E.?</h1>
+    <p class="lead">C.U.L.T.U.R.E. isn’t just a name—it’s how we live:</p>
+    <p class="cult-words">Christ-centered | United | Living the Word | Transformed | Unashamed | Rooted | Equipped</p>
+    <h2>Our Mission</h2>
+    <p>Train the next generation of Kingdom Builders by Building a Godly Culture, One Child at a Time. Romans 8:12</p>
+    <h2>Our Core Values</h2>
+    <p>The Bible emphasizes the importance of teaching the next generation God’s Word.</p>
+    <p>Scripture tells us:</p>
+    <p class="verse-plain">“Train up a child in the way he should go: and when he is old, he will not depart from it.” — Proverbs 22:6 (KJV)</p>
+  </section>
+
+  <!-- OUR VILLAGE -->
+  <section data-view="village" hidden>
+    <h1>Meet the Village, the Leaders of Culture</h1>
+    <div id="leaders"></div>
+  </section>
+
+  <!-- CHECK IN -->
+  <section data-view="checkin" hidden>
+    <h1>Check In</h1>
+    <p class="lead">Members and visitors: check in your children in our care. Choose a class, select your child(ren) by checking their name, or add a child who isn’t listed yet.</p>
+    <div class="classbtns" id="classbtns"></div>
+    <div id="checkin-panel"><p class="empty">Choose a class above to begin.</p></div>
+  </section>
+
+  <!-- CULTURE KORNER -->
+  <section data-view="korner" hidden>
+    <h1>Culture Korner</h1>
+    <p class="lead">Previous services, worship highlights, the birthdays of the month, and our Youth Spotlight.</p>
+    <div id="korner-list"></div>
+  </section>
+
+  <!-- GETTING THE WORD -->
+  <section data-view="word" hidden>
+    <h1>Empowerment: Getting in the Word</h1>
+    <p class="lead">Weekly messages to explore with your child.</p>
+    <div id="word-list"></div>
+  </section>
+
+  <!-- UPCOMING EVENTS -->
+  <section data-view="events" hidden>
+    <h1>Upcoming Events</h1>
+    <p class="lead">iWorship Youth Sundays, family outings, and other ways to get involved.</p>
+    <div id="events-list"></div>
+  </section>
+
+  <!-- LET'S GET ACQUAINTED -->
+  <section data-view="connect" hidden>
+    <h1>Let’s Get Acquainted</h1>
+    <p class="lead">New here? Register your family so we can stay in touch.</p>
+    <div class="grid2">
+      <div class="card" id="reg-card"></div>
+      <div class="card">
+        <h3>Find Us</h3>
+        <p id="address"></p>
+        <p><a class="btn blue" id="map-link" target="_blank" rel="noopener">Open map &amp; directions</a></p>
+        <h3 style="margin-top:18px">Follow Us</h3>
+        <div class="socials" id="socials-connect"></div>
+      </div>
     </div>
-  </div>
-  <div class="show sec" aria-roledescription="carousel" aria-label="Photo slideshow">
-    <div class="slides" id="slides" tabindex="0"></div>
-    <button class="btn sm nav-b prev" id="sPrev" aria-label="Previous photo">‹</button>
-    <button class="btn sm nav-b next" id="sNext" aria-label="Next photo">›</button>
-    <div class="dots" id="dots"></div>
-  </div>
-  <p class="note" id="slideNote"></p>
-  <div class="install" id="install"><p><b>Get the app.</b> <span id="installTxt">Add Culture Kidz to your home screen.</span></p><button class="btn sm" id="installBtn" hidden>Install</button><button class="btn sm ghost" id="installX">Not now</button></div>
-</section>
-
-<section class="tab" id="t-about">
-  <div class="about">
-    <img id="aboutLogo" src="images/logo.webp" alt="Culture Kidz, Youth Ministry of Logos and Life, established 2016">
-    <div><span class="tag">Est. 2016</span><h1>About Culture Kidz</h1><p style="color:var(--yel);font-weight:800;font-size:18px">Youth Ministry of Logos &amp; Life</p><p id="aboutText" class="body" style="font-size:18px;max-width:40em"></p></div>
-  </div>
-  <div class="sec" style="max-width:640px">
-<div class="vals"><h2>We are the <em>C<i>.</i>U<i>.</i>L<i>.</i>T<i>.</i>U<i>.</i>R<i>.</i>E<i>.</i></em></h2><ol><li><b>C</b>Christ-Centered</li><li><b>U</b>United</li><li><b>L</b>Living The Word</li><li><b>T</b>Transformed</li><li><b>U</b>Unashamed</li><li><b>R</b>Rooted</li><li><b>E</b>Equipped</li></ol></div>
-  </div>
-  <div class="cols sec">
-    <div class="panel blue"><h3>Our mission</h3><p id="mission" class="body"></p></div>
-    <div class="panel yel"><h3>When we meet</h3><p id="schedule" class="body"></p></div>
-    <div class="panel"><h3>Where to find us</h3><p id="address" class="body"></p><a class="btn sm" href="#connect">Plan a visit</a></div>
-  </div>
-</section>
-
-<section class="tab" id="t-check-us-out">
-  <h1>Check us out</h1>
-  <p style="color:var(--mute);max-width:40em">Our young people are doing big things. Celebrate them with us, then catch up on worship, messages and moments on YouTube.</p>
-  <div class="sec"><div class="hd"><h2>This week</h2><p>The weekly word for our youth</p></div><div id="weekly"></div></div>
-  <div class="sec"><div class="hd"><h2>Daily posts</h2><p>Encouragement for every day</p></div><div class="grid" id="daily"></div></div>
-  <div class="sec"><div class="hd"><h2>Youth spotlight</h2></div><div class="grid" id="spotGrid"></div></div>
-  <div class="sec"><div class="hd"><h2>Watch our videos</h2><span id="ytBtn"></span></div><div class="grid" id="videos"></div></div>
-</section>
-
-<section class="tab" id="t-gallery">
-  <h1>Our gallery</h1>
-  <p style="color:var(--mute)">Moments from services, trips and events. Tap a photo to see it bigger.</p>
-  <div class="gal sec" id="gal"></div>
-</section>
-
-<section class="tab" id="t-events">
-  <h1>Upcoming events</h1>
-  <p style="color:var(--mute)">Bring a friend. Parents and visitors are always welcome.</p>
-  <div class="sec" id="evList"></div>
-</section>
-
-<section class="tab" id="t-connect">
-  <h1>Let's connect</h1>
-  <p style="color:var(--mute);max-width:40em">Parents, members and visitors: follow along, say hello and stay in the loop.</p>
-  <div class="soc sec" id="soc"></div>
-  <div class="cols sec">
-    <div class="panel"><h3>Contact us</h3><div id="contact"></div></div>
-    <div class="panel blue"><h3>New here?</h3><p>Come as you are. Find a greeter at the youth entrance and we'll introduce you around.</p><p id="schedule2" class="body"></p></div>
-  </div>
-</section>
+  </section>
 
 </main>
 
-<footer><div class="wrap"><span id="fName">Culture Kidz Youth Ministry</span> · <span>We are the C.U.L.T.U.R.E.</span> <a class="admin-link" href="admin.html">Team login</a></div></footer>
+<!-- Theme song player: stays at the bottom of every page -->
+<div class="player" id="player" role="region" aria-label="Theme song player">
+  <button class="pbtn" id="pbtn" type="button" aria-label="Play theme song">▶</button>
+  <div class="ptext">
+    <b>We Are The Culture</b>
+    <span id="ptime">0:00 / 0:00</span>
+    <input type="range" id="pseek" min="0" max="100" value="0" step="0.1" aria-label="Seek in theme song">
+  </div>
+  <button class="pmute" id="pstop" type="button" aria-label="Stop theme song">■</button>
+  <button class="pmute" id="pmute" type="button" aria-label="Mute">🔊</button>
+</div>
+<audio id="theme" src="media/theme.mp3" preload="auto" loop></audio>
 
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><button class="btn sm x" id="lbX">Close</button><div><img id="lbImg" alt=""><p id="lbCap"></p></div></div>
-<div class="toast" id="toast" role="status"></div>
+<footer>
+  <div class="socials" id="socials-footer" style="justify-content:center"></div>
+  <p>Youth Ministry of Logos &amp; Life, Est. 2016 · We Are The C.U.L.T.U.R.E.</p>
+  <p><a href="admin.html" class="muted-link">Team login</a></p>
+</footer>
+
+<!--
+  Netlify Forms: these static forms let Netlify detect the check-in and
+  registration forms at deploy time. The app sends the data to them, so
+  submissions appear privately under Forms in the Netlify dashboard.
+-->
+<form name="checkin" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="checkin">
+  <input name="bot-field">
+  <input name="date"><input name="time"><input name="classLabel"><input name="teacher">
+  <input name="parentName"><input name="parentPhone"><input name="children"><input name="newChildren">
+  <input name="consent">
+</form>
+<form name="registration" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="registration">
+  <input name="bot-field">
+  <input name="name"><input name="cell"><input name="email"><input name="social"><input name="address"><input name="children">
+</form>
+
 <script src="js/common.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -1,100 +1,77 @@
-# Culture Kidz Youth Ministry App
+# C.U.L.T.U.R.E. Kidz Youth Ministry App
 
-The Culture Kidz app for members, parents and visitors. It has six tabs: Home, About Us, Check Us Out, Our Gallery, Upcoming Events and Let's Connect. There is also a **Dashboard** where the youth team posts and updates content.
+The app for members, parents and visitors of Culture Kidz Youth Ministry at Logos & Life Community Church.
 
-It runs free on **GitHub Pages**. People can install it like an app on Android, iPhone, iPad and Mac.
+- **Home:** welcome message, slideshow gallery (plays on its own and loops), and the theme song player.
+- **What is C.U.L.T.U.R.E.?**, **Our Village** (leaders), **Culture Korner**, **Getting the Word**, **Upcoming Events**.
+- **Check In:** parents choose a class, select their child(ren), or add a child who isn't listed yet.
+- **Let’s Get Acquainted:** family registration, social links, and the church address with a map link.
+- **Team Dashboard** (`admin.html`): the youth team edits all content here. Changes are saved to this repository.
+
+The app is hosted on **Netlify**, which publishes this repository. Check-in and registration submissions go to **Netlify Forms**, so they are not stored in the repository.
 
 ---
 
-## What's in this folder
+## Files
 
 | File / folder | What it is |
 |---|---|
 | `index.html` | The app people visit |
-| `admin.html` | The Dashboard for your team (not linked in the menu; there is a small "Team login" link in the footer) |
-| `data/content.json` | All posts, events, spotlights, gallery photos, videos and ministry info. The Dashboard edits this file for you. |
-| `images/` | Logo, flyer art, app icons. Photos uploaded from the Dashboard go in `images/uploads/`. |
-| `css/style.css` | Colors, fonts and the graffiti/paint-drip style |
-| `js/` | The app (`app.js`), the Dashboard (`admin.js`) and shared helpers (`common.js`) |
-| `manifest.webmanifest`, `sw.js` | Make the app installable and let it open offline |
+| `admin.html` | The Team Dashboard (linked from the footer as "Team login") |
+| `data/content.json` | All content: welcome text, leaders, slides, Culture Korner, messages, events and children's check-in list. The Dashboard edits this file. |
+| `images/` | Logo, background, app icons. Photos uploaded from the Dashboard go to `images/uploads/`. |
+| `media/theme.mp3` | Theme song |
+| `css/style.css` | Colors and style (black, royal blue, yellow) |
+| `js/common.js`, `js/app.js`, `js/admin.js` | Shared helpers, the app, and the Dashboard |
+| `sw.js`, `manifest.webmanifest` | Make the app installable and let it open offline |
+| `netlify.toml` | Netlify settings (no build step; serves the files as they are) |
 
 ---
 
-## 1. Put it on GitHub (about 10 minutes, no coding)
+## 1. Connect Netlify (one time)
 
-1. Sign in at **github.com**, or create a free account.
-2. Click **+** (top right) → **New repository**.
-   - Name: `culture-kidz-app`
-   - Choose **Public**. GitHub Pages is free for public repositories. Your app's content is public anyway.
-   - Click **Create repository**.
-3. On the new repository page, click **uploading an existing file**.
-4. Unzip this folder on your computer. Open the `culture-kidz-app` folder, select **everything inside it**, and drag it into the browser window. Include the `.nojekyll` file; on a Mac, press `Cmd + Shift + .` to show hidden files.
-5. Click **Commit changes**.
+1. In Netlify, choose **Add new site** → **Import an existing project** → **GitHub** → `culture-kidz-app`.
+2. Leave the build command empty and keep the publish directory as `.` (the settings in `netlify.toml` do this).
+3. Deploy. Every change pushed to `main` publishes automatically, usually within a minute or two.
 
-## 2. Turn on GitHub Pages
+Keep all files at the **top level** of the repository, not inside an extra folder.
 
-1. In the repository, go to **Settings** → **Pages**.
-2. Under **Build and deployment**, set **Source** to *Deploy from a branch*. Set **Branch** to `main`, folder `/ (root)`, then click **Save**.
-3. After a minute or two, the page shows your link, for example:
-   `https://YOUR-USERNAME.github.io/culture-kidz-app/`
+## 2. Set up the Dashboard (one time per phone or computer)
 
-That link is your app. Share it, put it on flyers, or turn it into a QR code.
+The Dashboard saves to GitHub with a personal access token, which works like a password for this one repository.
 
-> **Optional:** to use your own web address (like `app.culturekidz.org`), go to **Settings** → **Pages** → **Custom domain** and follow GitHub's steps.
+1. On GitHub: profile photo → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Set **Token name** to `Culture Kidz dashboard`, **Expiration** to what you prefer, **Repository access** to *Only select repositories* → `culture-kidz-app`, and under **Repository permissions** set **Contents** to *Read and write*.
+3. Generate the token and copy it. It starts with `github_pat_`.
+4. Open `https://YOUR-SITE.netlify.app/admin.html`, paste the token, and tap **Connect**.
 
-### Hosting on Netlify instead
+Keep the token private. It is saved only in that browser. Never paste it into the repository or a post. If a phone is lost, delete the token on GitHub and create a new one.
 
-This repository is connected to Netlify, which also works great: **https://culture-kidz-app.netlify.app**
+## 3. Using the Dashboard
 
-- `netlify.toml` tells Netlify there is no build step and to serve the files as they are.
-- Every time the Dashboard saves a post or photo to GitHub, Netlify republishes the app automatically, usually within a minute.
-- Keep the app files (`index.html`, `admin.html`, `css/`, `js/` and the rest) at the **top level** of the repository. Don't upload the zip file, and don't put the files inside an extra folder, or Netlify shows "Page not found".
+- **Ministry info:** welcome text, intro, address, map link, and social links.
+- **Home Slides:** photos for the home slideshow.
+- **Leaders:** names, titles, groups and photos.
+- **Culture Korner, Getting the Word, Events:** add, edit or delete. Use a YouTube (or Facebook, Instagram, TikTok) link for videos.
+- **Children:** the list parents pick from at check-in. Each child can be edited or removed.
+- **Check-ins:** a guide to viewing and exporting check-ins and registrations in Netlify.
 
-## 3. Set up the Dashboard (one time per phone or computer)
+Photos are shrunk automatically before upload.
 
-The Dashboard saves your changes to GitHub. To do that, it needs a **personal access token**, which works like a password limited to this one repository.
+## 4. Check-in and registration (Netlify Forms)
 
-1. On GitHub, click your profile photo → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
-2. Fill in:
-   - **Token name:** `Culture Kidz dashboard`
-   - **Expiration:** your choice. 1 year is fine; make a new token when it expires.
-   - **Repository access:** *Only select repositories* → `culture-kidz-app`
-   - **Permissions** → **Repository permissions** → **Contents:** *Read and write*
-3. Click **Generate token** and copy it. It starts with `github_pat_`.
-4. Open `https://YOUR-USERNAME.github.io/culture-kidz-app/admin.html`.
-5. Under **GitHub connection**, enter your username, `culture-kidz-app`, branch `main`, and paste the token. Click **Connect**.
+Check-ins and registrations are sent to **Netlify Forms** as they happen. To view them, open your site in Netlify, go to **Forms**, and open `checkin` or `registration`. You can export them from there. Children added at check-in appear as "new children" on the check-in form, so add them to the Children list when you're ready.
 
-**Keep the token private.** It is saved only in that browser on that device. Never paste it into a post or into any file in the repository. If you lose a phone, delete the token on GitHub (same Settings page) and make a new one. Each team member can have their own token.
+Netlify limits the number of form submissions on each plan, so check your plan's current limits.
 
-## 4. Posting content
+## 5. Changing the look or files
 
-In the Dashboard, pick a section and fill in the form:
+- Colors are at the top of `css/style.css`.
+- After you change any file in `css/`, `js/`, or `images/`, change `VERSION` in `sw.js` (for example `ck-v2` to `ck-v3`) so installed copies update.
 
-- **Weekly & daily posts:** the newest *Weekly* post shows as "This week". *Daily* posts show under it on the Check Us Out tab.
-- **Events:** only upcoming events show. Past ones hide automatically.
-- **Youth spotlight:** celebrate a young person, with a photo.
-- **Gallery & slideshow:** photos show in Our Gallery. The 12 newest also play in the **Home page slideshow**.
-- **YouTube videos:** paste any YouTube link. The video plays right inside the app.
-- **Ministry info & links:** welcome text, About Us, mission, meeting times, address, email, phone, and your **Facebook, Instagram, TikTok and YouTube** links.
+## Privacy
 
-Click **Post it** or **Save**. GitHub republishes the app, and your change is live in **about 1–2 minutes**. Photos are automatically shrunk before uploading, so phone pictures are fine.
-
-**No token handy?** You can still make changes. Use **Download content.json**, then on GitHub open the `data` folder → **Add file** → **Upload files** and upload it to replace the old one.
-
-## 5. Installing the app
-
-- **Android (Chrome):** open the link and tap **Install** on the banner. You can also use the ⋮ menu → **Install app** or **Add to Home screen**.
-- **iPhone / iPad (Safari):** tap **Share** → **Add to Home Screen**.
-- **Mac:** in Safari, choose **File** → **Add to Dock**. In Chrome, click the install icon in the address bar.
-
-## Changing the look
-
-- Colors are at the top of `css/style.css`: `--blue` (royal blue), `--yel` (yellow), and black backgrounds.
-- To replace the logo or flyer art, upload new files with the same names into `images/`: `logo.webp`, `flyer.webp`, `border.webp`, `mark.webp`. You can also upload a logo from Dashboard → Ministry info & links.
-- After you change any file in `css/`, `js/` or `images/`, open `sw.js` and change `ck-v1` to `ck-v2` (and so on). Installed apps then pick up the new files.
-
-## Good to know
-
-- **Privacy:** everything in this repository is public, including `content.json` and uploaded photos. Only post photos of youth when you have their parents' or guardians' permission, and avoid last names, schools or home locations.
-- The starter content (welcome text, meeting times, sample posts and events) is placeholder text. Replace it from the Dashboard.
-- Anyone can open `admin.html`, but nobody can change anything without a valid token.
+- **Everything in this repository is public**, including `data/content.json`, the children's list, and uploaded photos.
+- Use **first names and last initials** for children in the Children list, and never add schools, addresses or home locations for them.
+- Post photos of young people only with permission from their parents or guardians.
+- Check-in and registration submissions are stored in Netlify Forms, not in this repository.

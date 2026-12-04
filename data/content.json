@@ -1,72 +1,30 @@
 {
   "site": {
-    "name": "Culture Kidz Youth Ministry",
-    "welcome": "A place for young people to grow in faith, find their voice and belong. Parents and visitors, you are welcome here.",
-    "about": "Culture Kidz is our church’s youth ministry for kids and teens. We worship together, dig into the Word, serve our community and celebrate the gifts God put in every young person.",
-    "mission": "To raise up young people who know who they are in Christ, love their community and lead with confidence.",
-    "schedule": "Sundays: Youth worship during morning service\nWednesdays: Youth Bible study, 6:30 PM",
-    "address": "Youth entrance, main church building",
-    "email": "",
-    "phone": "",
-    "facebook": "",
-    "instagram": "",
-    "tiktok": "",
-    "youtube": "",
-    "logo": ""
+    "name": "C.U.L.T.U.R.E. Kidz Youth Ministry",
+    "welcomeTitle": "Welcome to the C.U.L.T.U.R.E. Kidz Youth Ministry app!",
+    "welcome": "On behalf of our pastor, Pastor Juan Bryant, and our Youth Ministry Leadership Team, I’m honored to welcome you and your family. I’m Deacon TraMarcus “Tray” Harris, Director of the Youth Ministry. Whether your family calls Logos & Life Community Church home or you’re visiting for the first time, we’re glad you’re here!",
+    "intro": "We designed this app to help your family stay connected and give our young people encouragement they can carry from Sunday into the rest of the week.",
+    "address": "[Church street address, city, state ZIP]",
+    "mapUrl": "https://maps.google.com/?q=Logos+%26+Life+Community+Church",
+    "social": {
+      "facebook": "https://www.facebook.com/",
+      "instagram": "https://www.instagram.com/",
+      "tiktok": "https://www.tiktok.com/",
+      "youtube": "https://www.youtube.com/"
+    }
   },
-  "posts": [
-    {
-      "id": "p1",
-      "kind": "Weekly",
-      "title": "Know your worth",
-      "date": "2026-11-23",
-      "body": "This week we’re talking about identity: who God says you are, before the world tells you anything else. Read Psalm 139 with your family this week.",
-      "img": ""
-    },
-    {
-      "id": "p2",
-      "kind": "Daily",
-      "title": "Monday encouragement",
-      "date": "2026-11-23",
-      "body": "You were made on purpose, for a purpose. Speak one kind word to someone today.",
-      "img": ""
-    },
-    {
-      "id": "p3",
-      "kind": "Daily",
-      "title": "Tuesday challenge",
-      "date": "2026-11-24",
-      "body": "Thank a teacher, coach or parent today, out loud.",
-      "img": ""
-    }
+  "slides": [],
+  "leaders": [
+    { "id": "l1", "name": "Deacon TraMarcus “Tray” Harris", "title": "Director of Culture Youth Ministry", "group": "Leadership", "image": "" },
+    { "id": "l2", "name": "Sister Tia Gueory", "title": "Administrator / Coordinator", "group": "Leadership", "image": "" },
+    { "id": "l3", "name": "Sister Shamita Harris", "title": "Kingdom Builders | Ages 4–7", "group": "Learning & Development", "image": "" },
+    { "id": "l4", "name": "Sister Diane Taylor", "title": "Young Ambassador of Christ | Ages 8–12", "group": "Learning & Development", "image": "" },
+    { "id": "l5", "name": "Deacon TraMarcus Harris & Brother Floyd Jones", "title": "Thee Ambassadors of Christ | Ages 13–21", "group": "Learning & Development", "image": "" },
+    { "id": "l6", "name": "Sister Altovise Bradford", "title": "Youth Choir Leader", "group": "Fine Arts", "image": "" },
+    { "id": "l7", "name": "Sister Alexander “Coach Alex” Hester", "title": "Dancing Daughters of Logos & Life Praise Dance Ministry", "group": "Fine Arts", "image": "" }
   ],
-  "events": [
-    {
-      "id": "e1",
-      "title": "Christmas showcase rehearsal",
-      "date": "2026-12-05",
-      "time": "10:00 AM",
-      "place": "Fellowship hall",
-      "details": "All performers, dancers and choir members."
-    },
-    {
-      "id": "e2",
-      "title": "Youth Christmas showcase",
-      "date": "2026-12-13",
-      "time": "5:00 PM",
-      "place": "Main sanctuary",
-      "details": "Our youth take the stage. Invite your family and friends."
-    },
-    {
-      "id": "e3",
-      "title": "New year youth kickoff",
-      "date": "2027-01-09",
-      "time": "6:00 PM",
-      "place": "Youth room",
-      "details": "Games, food, worship and goals for the new year."
-    }
-  ],
-  "spotlight": [],
-  "gallery": [],
-  "videos": []
+  "korner": [],
+  "word": [],
+  "events": [],
+  "kids": []
 }

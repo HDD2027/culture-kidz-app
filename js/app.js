@@ -1,136 +1,403 @@
-/* Culture Kidz Youth Ministry: the public app (index.html).
-   Reads everything from data/content.json, which the dashboard updates. */
+/* C.U.L.T.U.R.E. Kidz app (index.html): reads data/content.json and shows it.
+   Check-in and registration are sent to Netlify Forms, so they are never written to this public repository. */
 'use strict';
-{
-const { $, e, safe, img, today, pd, fd, byDate, ytId, normalize } = CK;
-let D = normalize(null);
+(() => {
+  const { $, esc, safe, img, CLASSES, GROUPS, GROUP_HEADINGS, KORNER_SECTIONS, today, byDate, newest, youtubeId, linkLabel } = CK;
+  let C = null;                 // content loaded from data/content.json
+  const ci = { classKey: null, picked: new Set(), refs: null };
 
-/* ---------- small builders ---------- */
-const ph = (src, t) => img(src) ? `<img src="${e(img(src))}" alt="" loading="lazy">` : e((t || 'CK').trim().slice(0, 2).toUpperCase());
-const postCard = p => `<article class="card">${img(p.img) ? `<div class="ph">${ph(p.img)}</div>` : ''}<div class="bd"><span class="tag ${p.kind === 'Daily' ? 'b' : ''}">${e(p.kind || 'Post')}</span><h3>${e(p.title)}</h3><div class="meta">${e(fd(p.date))}</div><p class="body">${e(p.body)}</p></div></article>`;
-const spotCard = s => `<article class="card"><div class="ph">${ph(s.img, s.name)}</div><div class="bd"><span class="tag">Spotlight</span><h3>${e(s.name)}</h3>${s.title ? `<div class="meta">${e(s.title)}</div>` : ''}<p class="body">${e(s.body)}</p></div></article>`;
-const evRow = v => { const d = pd(v.date); return `<div class="ev"><div class="d"><span>${d ? e(d.toLocaleDateString(undefined, { month: 'short' })) : ''}</span><b>${d ? d.getDate() : '?'}</b><span>${d ? e(d.toLocaleDateString(undefined, { weekday: 'short' })) : ''}</span></div><div><h3>${e(v.title)}</h3><div class="meta"><span class="t">${e(v.time)}</span>${v.place ? ' · ' + e(v.place) : ''}</div><p class="body">${e(v.details)}</p></div></div>`; };
-const empty = t => `<div class="empty">${e(t)}</div>`;
-const vidCard = v => {
-  const id = ytId(v.url), u = safe(v.url);
-  const media = id
-    ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${e(id)}" title="${e(v.title || 'Video')}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`
-    : `<div class="ph" style="background:#05070d"><svg viewBox="0 0 80 56" width="80" aria-hidden="true"><rect width="80" height="56" rx="14" fill="#ffd400"/><path d="M32 16 L56 28 L32 40Z" fill="#111"/></svg></div>`;
-  return `<article class="card">${media}<div class="bd"><h3>${e(v.title)}</h3><div class="meta">${e(fd(v.date))}${u ? ` · <a href="${e(u)}" target="_blank" rel="noopener">Open on YouTube</a>` : ''}</div></div></article>`;
-};
+  /* ---------- small DOM helper ---------- */
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const c of kids.flat()) {
+      if (c == null || c === false) continue;
+      el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return el;
+  }
+  const put = (sel, nodes) => $(sel).replaceChildren(...[].concat(nodes));
+  function toast(msg) {
+    const t = h('div', { class: 'toast', role: 'status', text: msg });
+    document.body.append(t);
+    setTimeout(() => t.remove(), 3600);
+  }
 
-/* ---------- render ---------- */
-function render() {
-  const s = D.site, name = s.name || 'Culture Kidz Youth Ministry';
-  $('#hName').textContent = name; $('#fName').textContent = name;
-  $('#heroText').textContent = s.welcome || '';
-  const logo = img(s.logo);
-  $('#mk').innerHTML = `<img src="${e(logo || 'images/mark.webp')}" alt="">`;
-  $('#homeLogo').src = logo || 'images/logo.webp';
-  $('#aboutLogo').src = logo || 'images/logo.webp';
-  renderSlides();
+  /* ---------- content ---------- */
+  async function loadContent() {
+    const res = await fetch('data/content.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('Could not load content');
+    C = await res.json();
+    C.slides = C.slides || []; C.leaders = C.leaders || []; C.korner = C.korner || [];
+    C.word = C.word || []; C.events = C.events || []; C.kids = C.kids || [];
+  }
 
-  const posts = byDate(D.posts, -1), wk = posts.find(p => p.kind === 'Weekly'), dl = posts.filter(p => p.kind !== 'Weekly').slice(0, 6);
-  $('#weekly').innerHTML = wk ? `<article class="feat"><div class="bd"><span class="tag b">This week</span><h2>${e(wk.title)}</h2><div class="meta">${e(fd(wk.date, { weekday: 'long', month: 'long', day: 'numeric' }))}</div><p class="body" style="font-size:17px">${e(wk.body)}</p></div><div class="ph">${img(wk.img) ? ph(wk.img) : '<img src="images/logo.webp" alt="" style="object-fit:contain;padding:24px">'}</div></article>` : empty('No weekly post yet.');
-  $('#daily').innerHTML = dl.length ? dl.map(postCard).join('') : empty('No daily posts yet.');
-  $('#spotGrid').innerHTML = D.spotlight.length ? D.spotlight.map(spotCard).join('') : empty('Our first youth spotlight is coming soon.');
+  /* ---------- nav & routing ---------- */
+  const VIEWS = [
+    ['home', 'Home'], ['culture', 'What is C.U.L.T.U.R.E.?'], ['village', 'Our Village'],
+    ['checkin', 'Check In'], ['korner', 'Culture Korner'], ['word', 'Getting the Word'],
+    ['events', 'Upcoming Events'], ['connect', 'Let’s Get Acquainted']
+  ];
+  function buildNav() {
+    put('#nav', VIEWS.map(([id, label]) => h('a', { href: '#' + id, 'data-id': id, text: label })));
+  }
+  function route() {
+    const id = (location.hash || '#home').slice(1);
+    const valid = VIEWS.some(([v]) => v === id) ? id : 'home';
+    document.querySelectorAll('section[data-view]').forEach(s => { s.hidden = s.dataset.view !== valid; });
+    document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.id === valid));
+    window.scrollTo(0, 0);
+  }
 
-  const up = byDate(D.events).filter(v => (v.date || '') >= today());
-  $('#evList').innerHTML = up.length ? up.map(evRow).join('') : empty('No upcoming events right now. Check back soon!');
+  /* ---------- media helpers ---------- */
+  function photo(src, alt, cls) {
+    const p = img(src);
+    return p ? h('img', { class: cls || 'thumb', src: p, alt: alt || '', loading: 'lazy' }) : null;
+  }
+  function videoEmbed(url, title) {
+    const id = youtubeId(url);
+    if (id) {
+      return h('iframe', {
+        class: 'video', src: 'https://www.youtube-nocookie.com/embed/' + id,
+        title: title || 'YouTube video', allowfullscreen: true, loading: 'lazy',
+        allow: 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+      });
+    }
+    return null;
+  }
+  function linkButton(url) {
+    const u = safe(url);
+    return u ? h('a', { class: 'btn blue', href: u, target: '_blank', rel: 'noopener', text: linkLabel(u) }) : null;
+  }
+  function mediaCard(d) {
+    return h('div', { class: 'card' },
+      videoEmbed(d.link, d.title) || photo(d.image, d.title),
+      h('h3', { text: d.title || '', style: 'font-size:22px' }),
+      d.date ? h('p', { class: 'pill', text: d.date }) : null,
+      (d.body || d.details) ? h('p', { text: d.body || d.details }) : null,
+      videoEmbed(d.link, d.title) ? null : linkButton(d.link)
+    );
+  }
+  function carousel(children, opts = {}) {
+    const track = h('div', { class: 'carousel', tabindex: '0', role: 'region', 'aria-label': 'Slideshow' }, children);
+    const step = dir => {
+      const max = track.scrollWidth - track.clientWidth;
+      if (dir > 0 && track.scrollLeft >= max - 4) track.scrollTo({ left: 0, behavior: 'smooth' });
+      else if (dir < 0 && track.scrollLeft <= 4) track.scrollTo({ left: max, behavior: 'smooth' });
+      else track.scrollBy({ left: dir * track.clientWidth * 0.9, behavior: 'smooth' });
+    };
+    track.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+    if (opts.auto && children.length > 1) {
+      let paused = false;
+      const timer = setInterval(() => {
+        if (!track.isConnected) { clearInterval(timer); return; }
+        if (!paused) step(1);
+      }, opts.interval || 4500);
+      track.addEventListener('mouseenter', () => { paused = true; });
+      track.addEventListener('mouseleave', () => { paused = false; });
+      track.addEventListener('focusin', () => { paused = true; });
+      track.addEventListener('focusout', () => { paused = false; });
+      track.addEventListener('touchstart', () => { paused = true; setTimeout(() => { paused = false; }, 6000); }, { passive: true });
+    }
+    return h('div', {},
+      track,
+      h('div', { class: 'ctrl' },
+        h('button', { class: 'btn ghost', type: 'button', text: '◀ Prev', onclick: () => step(-1) }),
+        h('button', { class: 'btn', type: 'button', text: 'Next ▶', onclick: () => step(1) })
+      )
+    );
+  }
 
-  $('#aboutText').textContent = s.about || ''; $('#mission').textContent = s.mission || '';
-  $('#schedule').textContent = s.schedule || ''; $('#schedule2').textContent = s.schedule || ''; $('#address').textContent = s.address || '';
+  /* ---------- Home ---------- */
+  function renderHome() {
+    const s = C.site || {};
+    $('#welcome-title').textContent = s.welcomeTitle || '';
+    $('#welcome-text').textContent = s.welcome || '';
+    $('#intro-text').textContent = s.intro || '';
+    const slides = C.slides.filter(d => img(d.image));
+    put('#slider-wrap', slides.length
+      ? carousel(slides.map(d => h('figure', { class: 'slide' },
+          h('img', { src: img(d.image), alt: d.caption || '' }),
+          d.caption ? h('figcaption', { text: d.caption }) : null)), { auto: true, interval: 4500 })
+      : h('p', { class: 'empty', text: 'Gallery photos added from the Dashboard will appear here.' }));
+  }
 
-  const yt = safe(s.youtube);
-  $('#ytBtn').innerHTML = yt ? `<a class="btn sm" href="${e(yt)}" target="_blank" rel="noopener">Visit our channel</a>` : '';
-  $('#videos').innerHTML = D.videos.length ? byDate(D.videos, -1).map(vidCard).join('') : empty('Videos will show here soon.');
+  /* ---------- Village ---------- */
+  function renderLeaders() {
+    const out = [];
+    for (const g of GROUPS) {
+      const members = C.leaders.filter(d => (d.group || 'Leadership') === g);
+      if (!members.length) continue;
+      out.push(h('h2', { text: GROUP_HEADINGS[g] }));
+      out.push(h('div', { class: 'grid' }, members.map(d =>
+        h('div', { class: 'card leader' },
+          photo(d.image, d.name, 'photo') || h('div', { class: 'ph', text: initials(d.name) }),
+          h('h3', { text: d.name || '', style: 'font-size:22px' }),
+          h('div', { class: 't', text: d.title || '' }))
+      )));
+    }
+    put('#leaders', out);
+  }
+  function initials(name) {
+    return String(name || '').replace(/[^A-Za-zÀ-ÿ\s]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  }
 
-  const gal = byDate(D.gallery, -1).filter(g => img(g.img));
-  $('#gal').innerHTML = gal.length ? gal.map((g, i) => `<button data-g="${i}" aria-label="${e(g.caption || 'Photo')}"><img src="${e(img(g.img))}" alt="" loading="lazy">${g.caption ? `<span>${e(g.caption)}</span>` : ''}</button>`).join('') : `<div style="grid-column:1/-1">${empty('Photos are on the way.')}</div>`;
+  /* ---------- Culture Korner, Getting the Word, Events ---------- */
+  function renderKorner() {
+    const out = [];
+    for (const sec of KORNER_SECTIONS) {
+      const items = C.korner.filter(d => d.section === sec);
+      out.push(h('h2', { text: sec }));
+      if (!items.length) { out.push(h('p', { class: 'empty', text: 'Nothing here yet.' })); continue; }
+      out.push(sec === 'Youth Spotlight'
+        ? carousel(items.map(mediaCard), { auto: true, interval: 5500 })
+        : h('div', { class: 'grid' }, items.map(mediaCard)));
+    }
+    put('#korner-list', out);
+  }
+  function renderWord() {
+    put('#word-list', C.word.length
+      ? h('div', { class: 'grid' }, newest(C.word).map(mediaCard))
+      : h('p', { class: 'empty', text: 'No messages posted yet. Check back soon.' }));
+  }
+  function renderEvents() {
+    const upcoming = byDate(C.events.filter(e => !e.date || e.date >= today()));
+    put('#events-list', upcoming.length
+      ? h('div', { class: 'grid' }, upcoming.map(mediaCard))
+      : h('p', { class: 'empty', text: 'No upcoming events posted yet.' }));
+  }
 
-  const net = [['facebook', 'Facebook', 'f', '#1d4fd8', 'Like our page'], ['instagram', 'Instagram', 'ig', '#c2186b', 'Follow our stories'], ['tiktok', 'TikTok', 'tt', '#111', 'Watch our clips'], ['youtube', 'YouTube', 'yt', '#c4161c', 'Subscribe']];
-  $('#soc').innerHTML = net.map(([k, l, a, c, sub]) => {
-    const u = safe(s[k]);
-    return u ? `<a href="${e(u)}" target="_blank" rel="noopener" style="background:${c}"><i>${a}</i><span style="all:unset">${l}<small>${sub}</small></span></a>`
-             : `<span style="background:${c}"><i>${a}</i>${l}<small style="margin-left:auto">Link coming soon</small></span>`;
-  }).join('');
-  const ct = [];
-  if (s.email) ct.push(`<p><b>Email</b><br><a href="mailto:${e(s.email)}">${e(s.email)}</a></p>`);
-  if (s.phone) ct.push(`<p><b>Phone</b><br><a href="tel:${e(String(s.phone).replace(/[^\d+]/g, ''))}">${e(s.phone)}</a></p>`);
-  if (s.address) ct.push(`<p><b>Find us</b><br><span class="body">${e(s.address)}</span></p>`);
-  $('#contact').innerHTML = ct.join('') || '<p>Contact details coming soon.</p>';
-}
+  /* ---------- Socials, address, map ---------- */
+  function renderSocials(sel) {
+    const soc = (C.site && C.site.social) || {};
+    const names = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
+    put(sel, Object.keys(names).filter(k => safe(soc[k])).map(k =>
+      h('a', { class: 'btn blue', href: safe(soc[k]), target: '_blank', rel: 'noopener', text: 'Follow on ' + names[k] })));
+  }
+  function renderContact() {
+    const s = C.site || {};
+    $('#address').textContent = s.address || '';
+    const map = safe(s.mapUrl);
+    if (map) $('#map-link').setAttribute('href', map); else $('#map-link').removeAttribute('href');
+  }
 
-/* ---------- slideshow ---------- */
-let slideKey = '', sIdx = 0, sTimer = null;
-const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const slideList = () => {
-  const g = byDate(D.gallery, -1).filter(x => img(x.img)).slice(0, 12).map(x => ({ src: img(x.img), cap: x.caption || '' }));
-  return g.length ? g : [{ src: 'images/flyer.webp', cap: '' }];
-};
-function renderSlides() {
-  const L = slideList(), key = JSON.stringify(L);
-  if (key === slideKey) return; slideKey = key; sIdx = 0;
-  $('#slides').innerHTML = L.map((s, i) => `<figure class="slide" aria-label="${i + 1} of ${L.length}"><img src="${e(s.src)}" alt="${e(s.cap)}" ${i ? 'loading="lazy"' : ''}>${s.cap ? `<figcaption>${e(s.cap)}</figcaption>` : ''}</figure>`).join('');
-  $('#dots').innerHTML = L.length > 1 ? L.map((_, i) => `<button aria-label="Show photo ${i + 1}" data-s="${i}"></button>`).join('') : '';
-  const many = L.length > 1; $('#sPrev').hidden = !many; $('#sNext').hidden = !many; markDot();
-}
-const go = i => { const s = $('#slides'), n = s.children.length; if (!n) return; sIdx = (i + n) % n; s.scrollTo({ left: s.children[sIdx].offsetLeft, behavior: reduce() ? 'auto' : 'smooth' }); markDot(); };
-const markDot = () => document.querySelectorAll('#dots button').forEach((d, i) => d.setAttribute('aria-current', i === sIdx));
-function restart() { clearInterval(sTimer); if (reduce()) return; sTimer = setInterval(() => { if (!document.hidden && $('#t-home').classList.contains('on')) go(sIdx + 1); }, 5000); }
-$('#sPrev').addEventListener('click', () => { go(sIdx - 1); restart(); });
-$('#sNext').addEventListener('click', () => { go(sIdx + 1); restart(); });
-$('#dots').addEventListener('click', ev => { const d = ev.target.closest('[data-s]'); if (d) { go(+d.dataset.s); restart(); } });
-$('#slides').addEventListener('keydown', ev => { if (ev.key === 'ArrowLeft') { go(sIdx - 1); restart(); } if (ev.key === 'ArrowRight') { go(sIdx + 1); restart(); } });
-$('#slides').addEventListener('scroll', () => { const s = $('#slides'); const i = Math.round(s.scrollLeft / Math.max(1, s.clientWidth)); if (i !== sIdx) { sIdx = i; markDot(); } }, { passive: true });
+  /* ---------- Netlify Forms submission ---------- */
+  async function sendForm(name, fields) {
+    const body = new URLSearchParams({ 'form-name': name, ...fields });
+    const res = await fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body
+    });
+    if (!res.ok) throw new Error('Could not send. Please try again or see a greeter.');
+  }
 
-/* ---------- tabs (#home, #about, ...) ---------- */
-const TABS = ['home', 'about', 'check-us-out', 'gallery', 'events', 'connect'];
-function route() {
-  let h = location.hash.slice(1); if (!TABS.includes(h)) h = 'home';
-  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + h));
-  document.querySelectorAll('#nav a').forEach(a => {
-    const on = a.getAttribute('href') === '#' + h;
-    if (on) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else a.removeAttribute('aria-current');
-  });
-  window.scrollTo(0, 0);
-}
-addEventListener('hashchange', route);
+  /* ---------- Check In ---------- */
+  function renderClassButtons() {
+    put('#classbtns', Object.entries(CLASSES).map(([k, c]) =>
+      h('button', {
+        class: 'classbtn' + (ci.classKey === k ? ' on' : ''), type: 'button',
+        'aria-pressed': ci.classKey === k ? 'true' : 'false',
+        onclick: () => { ci.classKey = k; ci.picked = new Set(); renderClassButtons(); buildCheckinPanel(); }
+      }, h('b', { text: c.label }), h('span', { text: c.sub }))
+    ));
+  }
+  function buildCheckinPanel() {
+    const panel = $('#checkin-panel');
+    if (!ci.classKey) { panel.replaceChildren(h('p', { class: 'empty', text: 'Choose a class above to begin.' })); return; }
+    const c = CLASSES[ci.classKey];
+    const teacher = h('select', { name: 'teacher' }, c.teachers.map(t => h('option', { value: t, text: t })));
+    const parentName = h('input', { name: 'parentName', placeholder: 'Parent or guardian name', autocomplete: 'name' });
+    const parentPhone = h('input', { name: 'parentPhone', type: 'tel', placeholder: 'Cell phone', autocomplete: 'tel' });
+    const consent = h('input', { type: 'checkbox', name: 'consent' });
+    const kidList = h('div', { id: 'kidlist' });
+    const aName = h('input', { placeholder: 'Child’s name' });
+    const aAge = h('input', { type: 'number', min: '0', max: '21', placeholder: 'Age' });
+    const aGrade = h('input', { placeholder: 'Grade' });
+    const addBtn = h('button', { class: 'btn ghost', type: 'button', text: '+ Add child', onclick: () => {
+      if (!consent.checked) { toast('Please check the permission box first'); return; }
+      if (!aName.value.trim()) { toast('Please type the child’s name'); return; }
+      const id = 'new-' + CK.uid();
+      C.kids.push({ id, name: aName.value.trim(), age: aAge.value, grade: aGrade.value.trim(), classKey: ci.classKey, isNew: true });
+      ci.picked.add(id);
+      aName.value = ''; aAge.value = ''; aGrade.value = '';
+      refreshKidList();
+      toast('Child added and selected');
+    } });
+    const checkBtn = h('button', { class: 'btn', type: 'button', text: 'Check In', onclick: doCheckin });
+    ci.refs = { teacher, parentName, parentPhone, consent };
+    panel.replaceChildren(h('div', { class: 'card' },
+      h('h3', { text: c.label }),
+      h('label', { text: 'Teacher' }), teacher,
+      h('div', { class: 'row' },
+        h('div', {}, h('label', { text: c.parentRequired ? 'Parent / guardian name (required)' : 'Parent / guardian name' }), parentName),
+        h('div', {}, h('label', { text: c.parentRequired ? 'Cell phone (required)' : 'Cell phone' }), parentPhone)),
+      h('h3', { text: 'Select your child(ren)', style: 'margin-top:18px' }),
+      kidList,
+      h('details', {},
+        h('summary', { text: 'Child not listed? Add them' }),
+        h('label', { text: 'Child’s name' }), aName,
+        h('div', { class: 'row' },
+          h('div', {}, h('label', { text: 'Age' }), aAge),
+          h('div', {}, h('label', { text: 'Grade' }), aGrade)),
+        addBtn),
+      h('label', { class: 'check' }, consent,
+        h('span', { text: 'I give you all permission to work with my child(ren) during this visit.' })),
+      h('div', { style: 'margin-top:12px' }, checkBtn)
+    ));
+    refreshKidList();
+  }
+  function refreshKidList() {
+    const box = $('#kidlist');
+    if (!box || !ci.classKey || !C) return;
+    const kids = C.kids.filter(k => k.classKey === ci.classKey).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    box.replaceChildren(...(kids.length ? kids.map(k => {
+      const cb = h('input', { type: 'checkbox', value: k.id });
+      cb.checked = ci.picked.has(k.id);
+      cb.addEventListener('change', () => { if (cb.checked) ci.picked.add(k.id); else ci.picked.delete(k.id); });
+      const detail = [k.age && ('age ' + k.age), k.grade && ('grade ' + k.grade)].filter(Boolean).join(', ');
+      return h('label', { class: 'kid' }, cb, h('span', { text: k.name + (detail ? ' · ' + detail : '') }));
+    }) : [h('p', { class: 'empty', text: 'No children listed for this class yet. Use “Child not listed?” below.' })]));
+  }
+  async function doCheckin() {
+    if (!ci.classKey) return;
+    const c = CLASSES[ci.classKey];
+    const r = ci.refs;
+    if (!r.consent.checked) { toast('Please check the permission box to continue'); return; }
+    if (c.parentRequired && (!r.parentName.value.trim() || !r.parentPhone.value.trim())) {
+      toast('The Nursery needs the parent/guardian name and cell phone'); return;
+    }
+    const kids = [...ci.picked].map(id => C.kids.find(k => k.id === id)).filter(k => k && k.classKey === ci.classKey);
+    if (!kids.length) { toast('Select or add at least one child'); return; }
+    const describe = k => {
+      const parts = [k.age && ('age ' + k.age), k.grade && ('grade ' + k.grade)].filter(Boolean);
+      return k.name + (parts.length ? ' (' + parts.join(', ') + ')' : '');
+    };
+    try {
+      await sendForm('checkin', {
+        date: today(),
+        time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+        classLabel: c.label,
+        teacher: r.teacher.value,
+        parentName: r.parentName.value.trim(),
+        parentPhone: r.parentPhone.value.trim(),
+        children: kids.filter(k => !k.isNew).map(describe).join('; '),
+        newChildren: kids.filter(k => k.isNew).map(describe).join('; '),
+        consent: 'yes'
+      });
+      toast('Checked in: ' + kids.map(k => k.name).join(', '));
+      ci.picked = new Set();
+      C.kids = C.kids.filter(k => !k.isNew);
+      r.consent.checked = false;
+      refreshKidList();
+    } catch (err) { toast(err.message); }
+  }
 
-/* ---------- photo viewer ---------- */
-$('#gal').addEventListener('click', ev => {
-  const b = ev.target.closest('[data-g]'); if (!b) return;
-  const g = byDate(D.gallery, -1).filter(x => img(x.img))[+b.dataset.g];
-  $('#lbImg').src = img(g.img); $('#lbCap').textContent = g.caption || ''; $('#lb').classList.add('on'); $('#lbX').focus();
-});
-const closeLb = () => $('#lb').classList.remove('on');
-$('#lbX').addEventListener('click', closeLb);
-$('#lb').addEventListener('click', ev => { if (ev.target.id === 'lb') closeLb(); });
-addEventListener('keydown', ev => { if (ev.key === 'Escape') closeLb(); });
+  /* ---------- Let’s Get Acquainted ---------- */
+  function renderRegistration() {
+    const f = {
+      name: h('input', { placeholder: 'Full name', autocomplete: 'name' }),
+      cell: h('input', { type: 'tel', placeholder: 'Cell phone', autocomplete: 'tel' }),
+      email: h('input', { type: 'email', placeholder: 'Email address', autocomplete: 'email' }),
+      social: h('input', { placeholder: 'Facebook / Instagram / TikTok handle' }),
+      address: h('input', { placeholder: 'Home address', autocomplete: 'street-address' }),
+      kids: h('input', { placeholder: 'Children’s names and ages (optional)' })
+    };
+    const form = h('form', { onsubmit: async e => {
+      e.preventDefault();
+      if (!f.name.value.trim() || !f.cell.value.trim()) { toast('Name and cell phone are required'); return; }
+      try {
+        await sendForm('registration', {
+          name: f.name.value.trim(), cell: f.cell.value.trim(), email: f.email.value.trim(),
+          social: f.social.value.trim(), address: f.address.value.trim(), children: f.kids.value.trim()
+        });
+        form.reset();
+        toast('Thank you! Welcome to the family.');
+      } catch (err) { toast(err.message); }
+    } },
+      h('h3', { text: 'Register Your Family' }),
+      h('label', { text: 'Name' }), f.name,
+      h('label', { text: 'Cell phone' }), f.cell,
+      h('label', { text: 'Email address' }), f.email,
+      h('label', { text: 'Social media' }), f.social,
+      h('label', { text: 'Home address' }), f.address,
+      h('label', { text: 'Children' }), f.kids,
+      h('button', { class: 'btn', type: 'submit', text: 'Register' })
+    );
+    put('#reg-card', form);
+  }
 
-/* ---------- install on phone / computer ---------- */
-let deferred = null;
-const dismissed = () => { try { return localStorage.getItem('ck-install-x') === '1'; } catch (_) { return false; } };
-const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-addEventListener('beforeinstallprompt', ev => {
-  ev.preventDefault(); deferred = ev;
-  if (dismissed() || standalone) return;
-  $('#installTxt').textContent = 'Install Culture Kidz on this device for one-tap access.';
-  $('#installBtn').hidden = false; $('#install').classList.add('on');
-});
-$('#installBtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('#install').classList.remove('on'); });
-$('#installX').addEventListener('click', () => { $('#install').classList.remove('on'); try { localStorage.setItem('ck-install-x', '1'); } catch (_) {} });
-if (!standalone && !dismissed()) {
-  const ua = navigator.userAgent;
-  if (/iPhone|iPad|iPod/.test(ua)) { $('#installTxt').textContent = 'On iPhone or iPad: tap the Share button, then "Add to Home Screen".'; $('#install').classList.add('on'); }
-  else if (/Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Edg/.test(ua)) { $('#installTxt').textContent = 'On a Mac: in Safari choose File, then "Add to Dock".'; $('#install').classList.add('on'); }
-}
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  /* ---------- theme song player ---------- */
+  function setupPlayer() {
+    const audio = $('#theme'), btn = $('#pbtn'), stop = $('#pstop'), seek = $('#pseek'), time = $('#ptime'), mute = $('#pmute');
+    let userPaused = false, blocked = false;
+    const fmt = s => (isFinite(s) && s > 0) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+    const update = () => {
+      const dur = audio.duration;
+      seek.value = dur ? (audio.currentTime / dur) * 100 : 0;
+      time.textContent = (blocked && audio.paused ? 'Tap anywhere to start · ' : '') + fmt(audio.currentTime) + ' / ' + fmt(dur);
+    };
+    const armTapToStart = () => {
+      const go = () => {
+        document.removeEventListener('pointerdown', go);
+        document.removeEventListener('keydown', go);
+        if (!userPaused) play();
+      };
+      document.addEventListener('pointerdown', go);
+      document.addEventListener('keydown', go);
+    };
+    const play = () => {
+      userPaused = false;
+      audio.play().then(() => { blocked = false; }).catch(() => { blocked = true; update(); armTapToStart(); });
+    };
+    btn.addEventListener('click', () => { if (audio.paused) play(); else { userPaused = true; audio.pause(); } });
+    stop.addEventListener('click', () => { userPaused = true; audio.pause(); audio.currentTime = 0; update(); });
+    audio.addEventListener('play', () => { blocked = false; btn.textContent = '❚❚'; btn.setAttribute('aria-label', 'Pause theme song'); update(); });
+    audio.addEventListener('pause', () => { btn.textContent = '▶'; btn.setAttribute('aria-label', 'Play theme song'); update(); });
+    audio.addEventListener('loadedmetadata', update);
+    audio.addEventListener('timeupdate', update);
+    seek.addEventListener('input', () => { if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration; });
+    mute.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      mute.textContent = audio.muted ? '🔇' : '🔊';
+      mute.setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+    });
+    play();
+  }
 
-/* ---------- load content ---------- */
-route(); render(); restart();
-fetch('data/content.json?v=' + Date.now(), { cache: 'no-store' })
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => { D = normalize(d); render(); })
-  .catch(() => CK.toast('Could not load the latest posts. Check your connection.'));
-}
+  /* ---------- boot ---------- */
+  async function boot() {
+    buildNav();
+    window.addEventListener('hashchange', route);
+    route();
+    setupPlayer();
+    renderClassButtons();
+    try {
+      await loadContent();
+    } catch (err) {
+      $('#banner').textContent = 'The app could not load its content. Please refresh the page.';
+      $('#banner').hidden = false;
+      return;
+    }
+    renderHome();
+    renderLeaders();
+    renderKorner();
+    renderWord();
+    renderEvents();
+    renderContact();
+    renderSocials('#socials-connect');
+    renderSocials('#socials-footer');
+    renderRegistration();
+    refreshKidList();
+  }
+  boot();
+})();

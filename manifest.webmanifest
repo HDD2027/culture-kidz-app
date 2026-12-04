@@ -1,7 +1,7 @@
 {
-  "name": "Culture Kidz Youth Ministry",
-  "short_name": "Culture Kidz",
-  "description": "Weekly posts, events, youth spotlight, gallery and ways to connect.",
+  "name": "C.U.L.T.U.R.E. Kidz Youth Ministry",
+  "short_name": "C.U.L.T.U.R.E. Kidz",
+  "description": "News, check-in, events, gallery and ways to connect with Culture Kidz Youth Ministry.",
   "start_url": "./index.html#home",
   "scope": "./",
   "display": "standalone",

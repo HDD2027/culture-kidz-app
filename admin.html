@@ -2,58 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05070d">
-<meta name="robots" content="noindex"><meta name="description" content="Culture Kidz Youth Ministry of Logos &amp; Life. Weekly posts, upcoming events, youth spotlight, gallery and ways to connect.">
-<title>Dashboard · Culture Kidz</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="images/icon-192.png">
-<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Culture Kidz">
-<meta property="og:title" content="Culture Kidz Youth Ministry">
-<meta property="og:description" content="We are the C.U.L.T.U.R.E. Posts, events and photos from our youth.">
-<meta property="og:image" content="images/share.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dashboard · C.U.L.T.U.R.E. Kidz</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&family=Permanent+Marker&family=Graduate&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header><div class="wrap">
-  <div class="brand"><a class="mk" id="mk" href="index.html#home" aria-label="Home"><img src="images/mark.webp" alt=""></a><div><b id="hName">Culture Kidz</b><small>Youth Ministry of Logos &amp; Life · Est. 2016</small></div></div>
-    <nav aria-label="Sections"><a href="index.html">View the app</a><a href="admin.html" aria-current="page">Dashboard</a></nav>
-</div></header>
-<main class="wrap">
-<section class="tab on" id="t-dashboard">
-  <h1>Dashboard</h1>
-  <p style="color:var(--mute)" id="dashNote">Post and update everything members and visitors see. Changes go live on the app about a minute after you publish.</p>
-  <details class="panel" id="ghBox" style="margin-bottom:18px">
-    <summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">GitHub connection <span id="ghState" class="status" style="margin:0 0 0 10px"></span></summary>
-    <form class="f" id="ghForm" style="margin-top:12px">
-      <div class="gh">
-        <label>GitHub username or organization<input name="owner" autocomplete="off" required></label>
-        <label>Repository name<input name="repo" autocomplete="off" required placeholder="culture-kidz-app"></label>
-        <label>Branch<input name="branch" autocomplete="off" value="main" required></label>
+
+<header class="top">
+  <div class="brand"><span class="logo">Dashboard</span></div>
+  <nav class="nav"><a href="index.html">← Back to the app</a></nav>
+</header>
+
+<main>
+  <section id="connect-panel" hidden>
+    <h1>Connect to GitHub</h1>
+    <p class="note">Saving uses a personal access token limited to this repository. The token is kept only in this browser. See the README for how to create one.</p>
+    <div class="card" style="max-width:640px">
+      <div class="row">
+        <div><label for="c-owner">GitHub username</label><input id="c-owner" value="HDD2027"></div>
+        <div><label for="c-repo">Repository</label><input id="c-repo" value="culture-kidz-app"></div>
       </div>
-      <label>Access token (fine-grained, Contents: read and write, this repository only)<input name="token" type="password" autocomplete="off" required></label>
-      <p class="status">The token is saved only in this browser on this device. Never share it or put it in the repository.</p>
-      <div class="btns"><button class="btn" type="submit">Connect</button><button class="btn ghost" type="button" id="ghForget">Forget on this device</button></div>
-    </form>
-  </details>
-  <div class="pending" id="pending"><p id="pendingTxt"></p><button class="btn" id="publish">Publish changes</button><button class="btn ghost" id="download">Download content.json</button></div>
-  <div class="dtabs" id="dtabs"></div>
-  <div class="dgrid">
-    <div class="panel"><h3 id="fTitle"></h3><form class="f" id="form"></form></div>
-    <div class="panel"><h3>Already posted</h3><div class="items" id="items"></div></div>
-  </div>
-</section>
+      <label for="c-branch">Branch</label><input id="c-branch" value="main">
+      <label for="c-token">Access token (starts with github_pat_)</label><input id="c-token" type="password" autocomplete="off">
+      <button class="btn" id="c-save" type="button">Connect</button>
+    </div>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="actions" style="justify-content:space-between;margin-bottom:6px">
+      <h1 style="margin:0">Team Dashboard</h1>
+      <button class="btn ghost" id="c-forget" type="button">Disconnect this device</button>
+    </div>
+    <p class="note" id="status">Loading…</p>
+    <div class="dash-tabs" id="tabs"></div>
+    <div id="body"></div>
+  </section>
 </main>
 
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><button class="btn sm x" id="lbX">Close</button><div><img id="lbImg" alt=""><p id="lbCap"></p></div></div>
-<div class="toast" id="toast" role="status"></div>
 <script src="js/common.js"></script>
 <script src="js/admin.js"></script>
 </body>
