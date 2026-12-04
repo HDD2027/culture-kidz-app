@@ -1,5 +1,10 @@
 # Netlify settings for the Culture Kidz app.
 # No build step: the files in this folder are the website.
+# Dashboard functions (saving content and photos with the server-side GitHub token).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
 [build]
   publish = "."
   command = ""

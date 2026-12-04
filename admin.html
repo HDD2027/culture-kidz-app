@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Dashboard · C.U.L.T.U.R.E. Kidz</title>
+<title>Team Dashboard · C.U.L.T.U.R.E. Kidz</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -12,29 +12,37 @@
 <body>
 
 <header class="top">
-  <div class="brand"><span class="logo">Dashboard</span></div>
+  <div class="brand"><span class="logo">Team Dashboard</span></div>
   <nav class="nav"><a href="index.html">← Back to the app</a></nav>
 </header>
 
 <main>
-  <section id="connect-panel" hidden>
-    <h1>Connect to GitHub</h1>
-    <p class="note">Saving uses a personal access token limited to this repository. The token is kept only in this browser. See the README for how to create one.</p>
-    <div class="card" style="max-width:640px">
-      <div class="row">
-        <div><label for="c-owner">GitHub username</label><input id="c-owner" value="HDD2027"></div>
-        <div><label for="c-repo">Repository</label><input id="c-repo" value="culture-kidz-app"></div>
-      </div>
-      <label for="c-branch">Branch</label><input id="c-branch" value="main">
-      <label for="c-token">Access token (starts with github_pat_)</label><input id="c-token" type="password" autocomplete="off">
-      <button class="btn" id="c-save" type="button">Connect</button>
-    </div>
+  <!-- Sign in with the Netlify account the team was invited with -->
+  <section id="login-panel" hidden>
+    <h1>Team sign in</h1>
+    <p class="note">Sign in with the email and password from your Netlify invitation.</p>
+    <form class="card" id="login-form" style="max-width:520px">
+      <label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" required>
+      <label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Sign in</button>
+      <button class="btn ghost" id="l-forgot" type="button">Forgot password?</button>
+    </form>
+  </section>
+
+  <!-- Set a password after opening an invitation -->
+  <section id="invite-panel" hidden>
+    <h1>Welcome to the team</h1>
+    <p class="note">Choose a password to finish setting up your Dashboard account.</p>
+    <form class="card" id="invite-form" style="max-width:520px">
+      <label for="i-pass">New password (at least 8 characters)</label><input id="i-pass" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn" type="submit">Save password and open Dashboard</button>
+    </form>
   </section>
 
   <section id="dash" hidden>
     <div class="actions" style="justify-content:space-between;margin-bottom:6px">
       <h1 style="margin:0">Team Dashboard</h1>
-      <button class="btn ghost" id="c-forget" type="button">Disconnect this device</button>
+      <button class="btn ghost" id="signout" type="button">Sign out</button>
     </div>
     <p class="note" id="status">Loading…</p>
     <div class="dash-tabs" id="tabs"></div>

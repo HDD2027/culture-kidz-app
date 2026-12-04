@@ -1,12 +1,15 @@
-/* Culture Kidz Dashboard (admin.html): edits data/content.json and uploads photos to images/uploads/
-   through the GitHub API, using a personal access token saved only in this browser. */
+/* Culture Kidz Team Dashboard (admin.html).
+   Team members sign in with Netlify Identity. Saves go through Netlify functions,
+   which hold the GitHub token on the server, so nothing secret is kept in the browser. */
 'use strict';
 (() => {
-  const { $, esc, CLASSES, GROUPS, KORNER_SECTIONS, uid } = CK;
-  const KEY = 'ck-dashboard-config';
-  let cfg = null;               // { owner, repo, branch, token }
+  const { $, CLASSES, GROUPS, KORNER_SECTIONS, uid } = CK;
+  const AUTH_KEY = 'ck-auth';
+  const IDENTITY = '/.netlify/identity';
+  const FN = '/.netlify/functions/';
+  let auth = null;              // { access, refresh }
   let data = null;              // latest content.json
-  let sha = null;               // sha of content.json on GitHub (needed to save)
+  let sha = null;               // version of content.json (needed to save)
   let currentTab = 'info';
 
   /* ---------- helpers ---------- */
@@ -30,52 +33,80 @@
     document.body.append(t);
     setTimeout(() => t.remove(), 4000);
   };
-  const setStatus = msg => { $('#status').textContent = msg; };
-  const b64 = str => {
-    const bytes = new TextEncoder().encode(str);
-    let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
-    return btoa(bin);
-  };
-  const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
-  const bufToB64 = buf => {
-    const bytes = new Uint8Array(buf); let bin = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return btoa(bin);
-  };
+  const READY = 'Signed in. Changes go live on the app in about 1–2 minutes.';
+  const setStatus = msg => { const s = $('#status'); if (s) s.textContent = msg; };
+  const readAsBase64 = blob => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = () => reject(new Error('Could not read the photo'));
+    r.onload = () => resolve(String(r.result).split(',')[1]);
+    r.readAsDataURL(blob);
+  });
 
-  /* ---------- GitHub API ---------- */
-  function apiUrl(path) {
-    return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
+  /* ---------- sign-in (Netlify Identity) ---------- */
+  function saveAuth(tok) {
+    auth = { access: tok.access_token, refresh: tok.refresh_token || (auth && auth.refresh) };
+    sessionStorage.setItem(AUTH_KEY, JSON.stringify(auth));
   }
-  async function gh(url, opts = {}) {
-    const res = await fetch(url, {
-      ...opts,
-      headers: {
-        'Accept': 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'Authorization': 'Bearer ' + cfg.token,
-        ...(opts.headers || {})
-      }
-    });
+  function clearAuth() {
+    auth = null;
+    sessionStorage.removeItem(AUTH_KEY);
+  }
+  async function identity(path, opts = {}) {
+    const res = await fetch(IDENTITY + path, { ...opts, headers: { ...(opts.headers || {}) } });
+    const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      let msg = 'GitHub error ' + res.status;
-      try { msg = (await res.json()).message || msg; } catch (e) { /* keep default */ }
-      const err = new Error(msg); err.status = res.status; throw err;
+      const err = new Error(body.error_description || body.msg || body.message || 'Sign-in failed. Please check your details.');
+      err.status = res.status;
+      throw err;
     }
-    return res.json();
+    return body;
   }
+  async function signIn(email, password) {
+    const tok = await identity('/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'password', username: email, password })
+    });
+    saveAuth(tok);
+  }
+  async function refreshSession() {
+    if (!auth || !auth.refresh) return false;
+    try {
+      const tok = await identity('/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: auth.refresh })
+      });
+      saveAuth(tok);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // Calls a Netlify function with the signed-in token. Refreshes the session once if it has expired.
+  async function fn(name, opts = {}, retried = false) {
+    if (!auth) throw Object.assign(new Error('Please sign in.'), { status: 401 });
+    const res = await fetch(FN + name, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + auth.access, ...(opts.headers || {}) }
+    });
+    if (res.status === 401 && !retried && await refreshSession()) return fn(name, opts, true);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(body.error || 'Something went wrong. Please try again.');
+      err.status = res.status;
+      throw err;
+    }
+    return body;
+  }
+
+  /* ---------- content ---------- */
   async function readContent() {
-    const file = await gh(apiUrl('data/content.json') + '?ref=' + encodeURIComponent(cfg.branch));
-    sha = file.sha;
-    data = JSON.parse(fromB64(file.content));
+    const r = await fn('content');
+    sha = r.sha;
+    data = r.content;
     ['slides', 'leaders', 'korner', 'word', 'events', 'kids'].forEach(k => { data[k] = data[k] || []; });
     data.site = data.site || {};
     return data;
-  }
-  async function putFile(path, text, message, fileSha) {
-    const body = { message, content: b64(text), branch: cfg.branch };
-    if (fileSha) body.sha = fileSha;
-    return gh(apiUrl(path), { method: 'PUT', body: JSON.stringify(body) });
   }
   // Read the latest content, apply the change, and save. Retries once if someone else saved first.
   async function commit(message, mutate) {
@@ -83,14 +114,15 @@
       await readContent();
       mutate(data);
       try {
-        const res = await putFile('data/content.json', JSON.stringify(data, null, 2) + '\n', message, sha);
-        sha = res.content.sha;
+        const r = await fn('save', { method: 'POST', body: JSON.stringify({ content: data, sha, message }) });
+        sha = r.sha || sha;
         return;
       } catch (err) {
         if (err.status !== 409 || attempt === 1) throw err;
       }
     }
   }
+
   /* ---------- photos ---------- */
   function shrinkToBlob(file) {
     return new Promise((resolve, reject) => {
@@ -123,32 +155,41 @@
       reader.readAsDataURL(file);
     });
   }
-
-  /* ---------- connection ---------- */
-  function loadConfig() {
-    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  async function uploadBlob(blob) {
+    const path = 'images/uploads/' + uid().toLowerCase().replace(/[^a-z0-9-]/g, '') + '.jpg';
+    const base64 = await readAsBase64(blob);
+    const r = await fn('upload', { method: 'POST', body: JSON.stringify({ path, base64 }) });
+    return r.path;
   }
-  async function connect() {
-    const c = {
-      owner: $('#c-owner').value.trim(), repo: $('#c-repo').value.trim(),
-      branch: $('#c-branch').value.trim() || 'main', token: $('#c-token').value.trim()
-    };
-    if (!c.owner || !c.repo || !c.token) { toast('Please fill in the username, repository and token'); return; }
-    cfg = c;
-    try {
-      await readContent();
-      localStorage.setItem(KEY, JSON.stringify(cfg));
-      showDashboard();
-    } catch (err) {
-      cfg = null;
-      toast('Could not connect: ' + err.message);
-    }
+
+  /* ---------- screens ---------- */
+  function showLogin() {
+    $('#dash').hidden = true;
+    $('#invite-panel').hidden = true;
+    $('#login-panel').hidden = false;
   }
   function showDashboard() {
-    $('#connect-panel').hidden = true;
+    $('#login-panel').hidden = true;
+    $('#invite-panel').hidden = true;
     $('#dash').hidden = false;
-    setStatus('Connected to ' + cfg.owner + '/' + cfg.repo + ' (' + cfg.branch + '). Changes go live on the app in about 1–2 minutes.');
+    setStatus(READY);
     buildTabs();
+  }
+
+  // An invitation or password-reset link arrives with a token in the address.
+  function pendingToken() {
+    const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const invite = p.get('invite_token'), recovery = p.get('recovery_token');
+    if (!invite && !recovery) return null;
+    history.replaceState(null, '', location.pathname);
+    return invite ? { token: invite, kind: 'invite' } : { token: recovery, kind: 'recovery' };
+  }
+  async function setPassword(token, password) {
+    await identity('/user', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ password })
+    });
   }
 
   /* ---------- tabs ---------- */
@@ -166,7 +207,7 @@
     };
     tabs.append(...TABS.map(([k, label]) => h('button', { type: 'button', text: label, onclick: () => open(k) })));
     $('#tabs').replaceChildren(tabs);
-    open('info');
+    open(currentTab);
   }
   function panel(k) {
     if (k === 'info') return infoPanel();
@@ -195,7 +236,7 @@
       inputs[k] = el;
       return h('div', {}, h('label', { text: label }), el);
     });
-    const save = async () => {
+    const save = () => run(async () => {
       await commit('Update ministry info', d => {
         d.site.welcomeTitle = inputs.welcomeTitle.value.trim();
         d.site.welcome = inputs.welcome.value.trim();
@@ -208,32 +249,32 @@
         };
       });
       toast('Saved. The app updates in about 1–2 minutes.');
-    };
+    });
     return h('div', { class: 'card' },
       h('h3', { text: 'Ministry info' }),
       h('div', { class: 'grid2' }, grid),
-      h('div', { style: 'margin-top:10px' }, h('button', { class: 'btn', type: 'button', text: 'Save', onclick: () => run(save) }))
+      h('div', { style: 'margin-top:10px' }, h('button', { class: 'btn', type: 'button', text: 'Save', onclick: save }))
     );
   }
 
   /* ---------- collections ---------- */
   const MANAGERS = {
-    slides: { title: 'Home Slides', key: 'caption', list: 'slides', photo: true, line: () => 'Gallery slideshow',
+    slides: { title: 'Home Slides', key: 'caption', list: 'slides', line: () => 'Gallery slideshow',
       fields: [{ k: 'caption', label: 'Caption' }, { k: 'image', label: 'Photo', type: 'image', required: true }] },
-    leaders: { title: 'Leaders', key: 'name', list: 'leaders', photo: true, line: d => [d.group, d.title].filter(Boolean).join(' · '),
+    leaders: { title: 'Leaders', key: 'name', list: 'leaders', line: d => [d.group, d.title].filter(Boolean).join(' · '),
       fields: [{ k: 'name', label: 'Name', required: true }, { k: 'title', label: 'Title' },
         { k: 'group', label: 'Group', type: 'select', options: GROUPS }, { k: 'image', label: 'Photo (optional)', type: 'image' }] },
-    korner: { title: 'Culture Korner', key: 'title', list: 'korner', photo: true, line: d => d.section || '',
+    korner: { title: 'Culture Korner', key: 'title', list: 'korner', line: d => d.section || '',
       fields: [{ k: 'title', label: 'Title', required: true }, { k: 'section', label: 'Section', type: 'select', options: KORNER_SECTIONS, required: true },
         { k: 'image', label: 'Photo (optional)', type: 'image' }, { k: 'link', label: 'Video link (YouTube, Facebook, Instagram or TikTok)', type: 'url' }] },
-    word: { title: 'Getting the Word', key: 'title', list: 'word', photo: true, line: d => (d.body || '').slice(0, 90),
+    word: { title: 'Getting the Word', key: 'title', list: 'word', line: d => (d.body || '').slice(0, 90),
       fields: [{ k: 'title', label: 'Title', required: true }, { k: 'body', label: 'Message', type: 'textarea' },
         { k: 'image', label: 'Photo (optional)', type: 'image' }, { k: 'link', label: 'Video link (optional)', type: 'url' }] },
-    events: { title: 'Upcoming Events', key: 'title', list: 'events', photo: true, line: d => d.date || '',
+    events: { title: 'Upcoming Events', key: 'title', list: 'events', line: d => d.date || '',
       fields: [{ k: 'title', label: 'Event', required: true }, { k: 'date', label: 'Date', type: 'date' },
         { k: 'details', label: 'Details', type: 'textarea' }, { k: 'image', label: 'Photo (optional)', type: 'image' },
         { k: 'link', label: 'Link (optional)', type: 'url' }] },
-    kids: { title: 'Children (check-in list)', key: 'name', list: 'kids', photo: false,
+    kids: { title: 'Children (check-in list)', key: 'name', list: 'kids',
       line: d => [CLASSES[d.classKey] && CLASSES[d.classKey].label, d.age && ('Age ' + d.age), d.grade && ('Grade ' + d.grade)].filter(Boolean).join(' · '),
       fields: [{ k: 'name', label: 'Child’s name (first name and last initial is enough)', required: true }, { k: 'age', label: 'Age', type: 'number' },
         { k: 'grade', label: 'Grade' }, { k: 'classKey', label: 'Class', type: 'select', required: true,
@@ -308,15 +349,12 @@
       h('div', { style: 'margin-top:8px' }, submitBtn, cancelBtn)
     );
 
-    // Uploads go to GitHub before the form saves, so the saved item always has a working path.
     const list = h('div', { class: 'grid' });
-    const render = () => {
-      list.replaceChildren(...(data[def.list].length
-        ? data[def.list].map(d => itemCard(key, def, d, startEdit))
-        : [h('p', { class: 'note', text: 'Nothing added yet.' })]));
-    };
-    render();
-    return h('div', {}, form, h('h3', { text: 'Current items' }), list, h('p', { class: 'note', text: 'Tip: use Edit to change an item, or Delete to remove it.' }));
+    list.replaceChildren(...(data[def.list].length
+      ? data[def.list].map(d => itemCard(def, d, startEdit))
+      : [h('p', { class: 'note', text: 'Nothing added yet.' })]));
+    return h('div', {}, form, h('h3', { text: 'Current items' }), list,
+      h('p', { class: 'note', text: 'Use Edit to change an item, or Delete to remove it.' }));
   }
 
   function fieldFor(f, pending) {
@@ -328,11 +366,16 @@
         setStatus('Preparing photo…');
         try {
           const blob = await shrinkToBlob(file);
+          setStatus('Uploading photo…');
           pending[f.k] = await uploadBlob(blob);
           preview.src = URL.createObjectURL(blob);
           preview.style.display = 'block';
           setStatus('Photo ready. Tap Save to publish it.');
-        } catch (err) { toast(err.message); e.target.value = ''; setStatus('Connected.'); }
+        } catch (err) {
+          toast(err.message);
+          e.target.value = '';
+          setStatus(READY);
+        }
       } });
       return h('div', {}, h('label', { text: f.label }), input, preview);
     }
@@ -342,14 +385,8 @@
     else el = h('input', { name: f.k, type: f.type || 'text', min: f.type === 'number' ? '0' : null });
     return h('div', {}, h('label', { text: f.label }), el);
   }
-  async function uploadBlob(blob) {
-    const path = 'images/uploads/' + uid() + '.jpg';
-    const buf = await blob.arrayBuffer();
-    await gh(apiUrl(path), { method: 'PUT', body: JSON.stringify({ message: 'Add photo', content: bufToB64(buf), branch: cfg.branch }) });
-    return path;
-  }
 
-  function itemCard(key, def, d, onEdit) {
+  function itemCard(def, d, onEdit) {
     const arm = h('button', { class: 'btn danger', type: 'button', text: 'Delete' });
     arm.addEventListener('click', async () => {
       if (!arm.dataset.armed) {
@@ -390,35 +427,58 @@
     try {
       setStatus('Saving…');
       await fn();
-      setStatus('Connected to ' + cfg.owner + '/' + cfg.repo + ' (' + cfg.branch + ').');
-      $('#body').replaceChildren(panel(currentTab));   // show the saved list
+      setStatus(READY);
+      $('#body').replaceChildren(panel(currentTab));
     } catch (err) {
-      setStatus('Connected to ' + cfg.owner + '/' + cfg.repo + ' (' + cfg.branch + ').');
-      toast(err.status === 401 || err.status === 403 ? 'The access token was refused. Check it has Contents: read and write.' : 'Save failed: ' + err.message);
+      setStatus(READY);
+      if (err.status === 401) { clearAuth(); showLogin(); toast('Your sign-in has ended. Please sign in again.'); return; }
+      toast('Save failed: ' + err.message);
     }
   }
 
   /* ---------- boot ---------- */
   function boot() {
-    const saved = loadConfig();
-    $('#c-save').addEventListener('click', connect);
-    $('#c-forget').addEventListener('click', () => {
-      localStorage.removeItem(KEY);
-      cfg = null;
-      $('#dash').hidden = true;
-      $('#connect-panel').hidden = false;
-      $('#c-token').value = '';
-      toast('This device is disconnected.');
+    $('#login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await signIn($('#l-email').value.trim(), $('#l-pass').value);
+        await readContent();
+        showDashboard();
+      } catch (err) { toast(err.message); }
     });
-    if (saved) {
-      cfg = saved;
-      readContent().then(showDashboard).catch(() => {
-        $('#connect-panel').hidden = false;
-        toast('Please reconnect. Your token may have expired.');
-      });
-    } else {
-      $('#connect-panel').hidden = false;
+    $('#l-forgot').addEventListener('click', async () => {
+      const email = $('#l-email').value.trim();
+      if (!email) { toast('Type your email first, then tap Forgot password'); return; }
+      try {
+        await identity('/recover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+        toast('If that email is on the team, a reset link is on its way.');
+      } catch (err) { toast(err.message); }
+    });
+    let pending = null;
+    $('#invite-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await setPassword(pending.token, $('#i-pass').value);
+        pending = null;
+        toast('Password saved. Please sign in.');
+        showLogin();
+      } catch (err) { toast(err.message); }
+    });
+    $('#signout').addEventListener('click', () => { clearAuth(); showLogin(); toast('Signed out.'); });
+
+    const t = pendingToken();
+    if (t) {
+      pending = t;
+      $('#login-panel').hidden = true;
+      $('#invite-panel').hidden = false;
+      return;
     }
+    try { auth = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { auth = null; }
+    if (auth) {
+      readContent().then(showDashboard).catch(() => { clearAuth(); showLogin(); });
+      return;
+    }
+    showLogin();
   }
   boot();
 })();
