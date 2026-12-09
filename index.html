@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C.U.L.T.U.R.E. Kidz Youth Ministry</title>
-<meta name="description" content="Culture Kidz Youth Ministry app: news, check-in, events, gallery and ways to connect.">
+<meta name="description" content="Culture Kidz Youth Ministry of Logos & Life Community Church of Shreveport: Culture Korner, weekly challenges, announcements, engagements, messages and ways to get social.">
 <meta name="theme-color" content="#05070d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="images/icon-192.png">
@@ -33,8 +33,8 @@
     <ul class="home-points">
       <li><b>Let’s Get Social</b> — Visit the Culture Korner for photos and videos, follow us on social media, or reach out with a prayer request.</li>
       <li><b>Stay Informed</b> — Find ministry announcements, rehearsal updates, and Sunday recaps so you know what’s happening and when.</li>
-      <li><b>Youth Empowerment</b> — Explore weekly Getting the Word messages with your child and visit the Culture Spotlight to celebrate what our youth are doing at church, at school, and in the community.</li>
-      <li><b>Upcoming Events</b> — Find dates and details for iWorship Youth Sundays, family outings, and other opportunities to get involved.</li>
+      <li><b>Youth Empowerment</b> — Explore Tap In With Pastor B and the daily Getting in the Word on the Weekly Challenges page, then visit the Culture Korner to celebrate what our youth are doing at church, at school, and in the community.</li>
+      <li><b>Engagements</b> — Find dates and details for iWorship Youth Sundays, family outings, and other opportunities to get involved.</li>
     </ul>
     <p class="verse-plain">It takes a village, and we’re grateful your family is part of ours!</p>
     <h2>Gallery</h2>
@@ -71,28 +71,46 @@
   <!-- CULTURE KORNER -->
   <section data-view="korner" hidden>
     <h1>Culture Korner</h1>
-    <p class="lead">Previous services, worship highlights, the birthdays of the month, and our Youth Spotlight.</p>
+    <p class="lead">Weekly Sunday photos and video clips, the Youth Weekly highlight video, previous services, worship highlights, birthdays of the month, and our Youth Spotlight.</p>
     <div id="korner-list"></div>
   </section>
 
-  <!-- GETTING THE WORD -->
-  <section data-view="word" hidden>
-    <h1>Empowerment: Getting in the Word</h1>
-    <p class="lead">Weekly messages to explore with your child.</p>
+  <!-- WEEKLY CHALLENGES: Tap In With Pastor B and Getting in the Word -->
+  <section data-view="challenges" hidden>
+    <h1>Weekly Challenges</h1>
+    <h2 class="first">Tap In With Pastor B</h2>
+    <p class="tagline">Real Conversations. <span>Real Life.</span> Real Faith.</p>
+    <div id="tapin-list"></div>
+    <h2>Getting in the Word</h2>
+    <p class="lead">Daily scripture and encouragement from the Bible.</p>
     <div id="word-list"></div>
   </section>
 
-  <!-- UPCOMING EVENTS -->
+  <!-- ANNOUNCEMENTS -->
+  <section data-view="announcements" hidden>
+    <h1>Announcements</h1>
+    <p class="lead">News and updates from the Culture Kidz team.</p>
+    <div id="announcements-list"></div>
+  </section>
+
+  <!-- ENGAGEMENTS -->
   <section data-view="events" hidden>
-    <h1>News &amp; Upcoming Events</h1>
+    <h1>Engagements</h1>
     <p class="lead">iWorship Youth Sundays, family outings, and other ways to get involved.</p>
     <div id="events-list"></div>
   </section>
 
-  <!-- LET'S GET ACQUAINTED -->
+  <!-- MESSAGES: a text-message style thread from the team -->
+  <section data-view="messages" hidden>
+    <h1>Messages</h1>
+    <p class="lead">Updates from the Culture Kidz team, posted like a text thread. Newest messages are at the bottom.</p>
+    <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Team messages"></div>
+  </section>
+
+  <!-- LET'S GET SOCIAL -->
   <section data-view="connect" hidden>
-    <h1>Let’s Get Acquainted</h1>
-    <p class="lead">New here? Register your family so we can stay in touch.</p>
+    <h1>Let’s Get Social</h1>
+    <p class="lead">New here? Tell us about you and your family, request prayer or a visit, and follow us online.</p>
     <div class="grid2">
       <div class="card" id="reg-card"></div>
       <div class="card">
@@ -122,7 +140,8 @@
 
 <footer>
   <div class="socials" id="socials-footer" style="justify-content:center"></div>
-  <p>Youth Ministry of Logos &amp; Life, Est. 2016 · We Are The C.U.L.T.U.R.E.</p>
+  <p>Youth Ministry of Logos &amp; Life Community Church of Shreveport · 2910 Meriwether Road, Shreveport, LA 71108</p>
+  <p>We Are The C.U.L.T.U.R.E. · Pastor Juan R. Bryant, Pastor / Teacher</p>
   <p><a href="admin.html" class="muted-link">Team login</a></p>
 </footer>
 
@@ -142,6 +161,7 @@
   <input type="hidden" name="form-name" value="registration">
   <input name="bot-field">
   <input name="name"><input name="cell"><input name="email"><input name="social"><input name="address"><input name="children">
+  <input name="prayer"><input name="visit">
 </form>
 
 <script src="js/common.js"></script>

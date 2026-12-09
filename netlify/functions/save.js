@@ -1,7 +1,7 @@
 // POST: saves data/content.json. The Dashboard sends the whole content object and the sha it read.
 const { signedInUser, json, ghContents } = require('../lib/gh.js');
 
-const LISTS = ['slides', 'leaders', 'korner', 'word', 'events', 'kids'];
+const LISTS = ['slides', 'leaders', 'korner', 'tapin', 'word', 'announcements', 'events', 'messages', 'kids'];
 
 exports.handler = async (event, context) => {
   if (!signedInUser(context)) return json(401, { error: 'Please sign in to the Dashboard.' });

@@ -2,10 +2,10 @@
   "site": {
     "name": "C.U.L.T.U.R.E. Kidz Youth Ministry",
     "welcomeTitle": "Welcome to the C.U.L.T.U.R.E. Kidz Youth Ministry app!",
-    "welcome": "On behalf of our pastor, Pastor Juan Bryant, and our Youth Ministry Leadership Team, I’m honored to welcome you and your family. I’m Deacon TraMarcus “Tray” Harris, Director of the Youth Ministry. Whether your family calls Logos & Life Community Church home or you’re visiting for the first time, we’re glad you’re here!",
+    "welcome": "On behalf of our pastor, Pastor Juan R. Bryant, and our Youth Ministry Leadership Team, I’m honored to welcome you and your family. I’m Deacon TraMarcus “Tray” Harris, Director of the Youth Ministry. Whether your family calls Logos & Life Community Church of Shreveport home or you’re visiting for the first time, we’re glad you’re here!",
     "intro": "We designed this app to help your family stay connected and give our young people encouragement they can carry from Sunday into the rest of the week.",
-    "address": "[Church street address, city, state ZIP]",
-    "mapUrl": "https://maps.google.com/?q=Logos+%26+Life+Community+Church",
+    "address": "Logos & Life Community Church of Shreveport · 2910 Meriwether Road, Shreveport, LA 71108",
+    "mapUrl": "https://maps.google.com/?q=2910+Meriwether+Road+Shreveport+LA+71108",
     "social": {
       "facebook": "https://www.facebook.com/",
       "instagram": "https://www.instagram.com/",
@@ -15,6 +15,7 @@
   },
   "slides": [],
   "leaders": [
+    { "id": "l0", "name": "Pastor Juan R. Bryant", "title": "Pastor / Teacher of Logos & Life", "group": "Leadership", "image": "" },
     { "id": "l1", "name": "Deacon TraMarcus “Tray” Harris", "title": "Director of Culture Youth Ministry", "group": "Leadership", "image": "" },
     { "id": "l2", "name": "Sister Tia Gueory", "title": "Administrator / Coordinator", "group": "Leadership", "image": "" },
     { "id": "l3", "name": "Sister Shamita Harris", "title": "Kingdom Builders | Ages 4–7", "group": "Learning & Development", "image": "" },
@@ -24,7 +25,10 @@
     { "id": "l7", "name": "Sister Alexander “Coach Alex” Hester", "title": "Dancing Daughters of Logos & Life Praise Dance Ministry", "group": "Fine Arts", "image": "" }
   ],
   "korner": [],
+  "tapin": [],
   "word": [],
+  "announcements": [],
   "events": [],
+  "messages": [],
   "kids": []
 }

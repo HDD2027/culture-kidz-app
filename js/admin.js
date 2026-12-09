@@ -3,7 +3,8 @@
    which hold the GitHub token on the server, so nothing secret is kept in the browser. */
 'use strict';
 (() => {
-  const { $, CLASSES, GROUPS, KORNER_SECTIONS, uid } = CK;
+  const { $, CLASSES, GROUPS, KORNER_SECTIONS, uid, fmtDate, fmtTime } = CK;
+  const LISTS = ['slides', 'leaders', 'korner', 'tapin', 'word', 'announcements', 'events', 'messages', 'kids'];
   const AUTH_KEY = 'ck-auth';
   const IDENTITY = '/.netlify/identity';
   const FN = '/.netlify/functions/';
@@ -104,7 +105,7 @@
     const r = await fn('content');
     sha = r.sha;
     data = r.content;
-    ['slides', 'leaders', 'korner', 'word', 'events', 'kids'].forEach(k => { data[k] = data[k] || []; });
+    LISTS.forEach(k => { data[k] = data[k] || []; });
     data.site = data.site || {};
     return data;
   }
@@ -195,7 +196,8 @@
   /* ---------- tabs ---------- */
   const TABS = [
     ['info', 'Ministry info'], ['slides', 'Home Slides'], ['leaders', 'Leaders'], ['korner', 'Culture Korner'],
-    ['word', 'Getting the Word'], ['events', 'Events'], ['kids', 'Children'], ['checkins', 'Check-ins']
+    ['tapin', 'Tap In With Pastor B'], ['word', 'Getting in the Word'], ['announcements', 'Announcements'],
+    ['events', 'Engagements'], ['messages', 'Messages'], ['kids', 'Children'], ['checkins', 'Check-ins']
   ];
   function buildTabs() {
     const tabs = h('div', { class: 'actions' });
@@ -266,14 +268,38 @@
         { k: 'group', label: 'Group', type: 'select', options: GROUPS }, { k: 'image', label: 'Photo (optional)', type: 'image' }] },
     korner: { title: 'Culture Korner', key: 'title', list: 'korner', line: d => d.section || '',
       fields: [{ k: 'title', label: 'Title', required: true }, { k: 'section', label: 'Section', type: 'select', options: KORNER_SECTIONS, required: true },
-        { k: 'image', label: 'Photo (optional)', type: 'image' }, { k: 'link', label: 'Video link (YouTube, Facebook, Instagram or TikTok)', type: 'url' }] },
-    word: { title: 'Getting the Word', key: 'title', list: 'word', line: d => (d.body || '').slice(0, 90),
-      fields: [{ k: 'title', label: 'Title', required: true }, { k: 'body', label: 'Message', type: 'textarea' },
-        { k: 'image', label: 'Photo (optional)', type: 'image' }, { k: 'link', label: 'Video link (optional)', type: 'url' }] },
-    events: { title: 'Upcoming Events', key: 'title', list: 'events', line: d => d.date || '',
-      fields: [{ k: 'title', label: 'Event', required: true }, { k: 'date', label: 'Date', type: 'date' },
+        { k: 'image', label: 'Photo (optional)', type: 'image' }, { k: 'link', label: 'Video link (YouTube, Facebook, Instagram or TikTok)', type: 'url' }],
+      bulk: [
+        { kind: 'photos', heading: 'Add Sunday worship photos (many at once)', button: 'Upload photos',
+          fixed: { section: 'Weekly Photos' }, titleLabel: 'Caption for all photos (optional)' },
+        { kind: 'links', heading: 'Add Sunday worship video clips (many at once)', button: 'Add video clips',
+          fixed: { section: 'Weekly Video Clips' }, titleLabel: 'Title for the clips (optional)', untitled: 'Sunday worship clip',
+          hint: 'Upload each clip to YouTube (set to Unlisted), then paste one link per line below. Video files are too large to store in this app.' }
+      ] },
+    tapin: { title: 'Tap In With Pastor B', key: 'title', list: 'tapin', line: d => fmtDate(d.date),
+      fields: [{ k: 'title', label: 'Episode title', required: true }, { k: 'date', label: 'Date', type: 'date' },
+        { k: 'body', label: 'Description (optional)', type: 'textarea' },
+        { k: 'link', label: 'Video link (YouTube, Facebook, Instagram or TikTok)', type: 'url', required: true },
+        { k: 'image', label: 'Thumbnail photo (optional)', type: 'image' }] },
+    word: { title: 'Getting in the Word', key: 'title', list: 'word', line: d => d.scripture || fmtDate(d.created),
+      fields: [{ k: 'title', label: 'Title', required: true }, { k: 'scripture', label: 'Scripture reference (e.g., Psalm 23:1)' },
+        { k: 'body', label: 'Encouragement', type: 'textarea' },
+        { k: 'image', label: 'Graphic or photo (optional)', type: 'image' }, { k: 'link', label: 'Video link (optional)', type: 'url' }],
+      bulk: [
+        { kind: 'photos', heading: 'Add daily graphics (many at once)', button: 'Upload graphics',
+          fixed: {}, titleLabel: 'Title for all graphics (optional)',
+          extra: [{ k: 'scripture', label: 'Scripture reference for all (optional)' }] }
+      ] },
+    announcements: { title: 'Announcements', key: 'title', list: 'announcements', line: d => fmtDate(d.created),
+      fields: [{ k: 'title', label: 'Headline', required: true }, { k: 'body', label: 'Announcement details', type: 'textarea' },
+        { k: 'image', label: 'Photo (optional)', type: 'image' }] },
+    events: { title: 'Engagements', key: 'title', list: 'events', line: d => fmtDate(d.date),
+      fields: [{ k: 'title', label: 'Engagement', required: true }, { k: 'date', label: 'Date', type: 'date' },
         { k: 'details', label: 'Details', type: 'textarea' }, { k: 'image', label: 'Photo (optional)', type: 'image' },
         { k: 'link', label: 'Link (optional)', type: 'url' }] },
+    messages: { title: 'Messages', key: 'body', list: 'messages', line: d => fmtDate(d.created) + (d.created ? ' · ' + fmtTime(d.created) : ''),
+      fields: [{ k: 'body', label: 'Message (appears like a text in the app)', type: 'textarea', required: true },
+        { k: 'image', label: 'Photo (optional)', type: 'image' }] },
     kids: { title: 'Children (check-in list)', key: 'name', list: 'kids',
       line: d => [CLASSES[d.classKey] && CLASSES[d.classKey].label, d.age && ('Age ' + d.age), d.grade && ('Grade ' + d.grade)].filter(Boolean).join(' · '),
       fields: [{ k: 'name', label: 'Child’s name (first name and last initial is enough)', required: true }, { k: 'age', label: 'Age', type: 'number' },
@@ -353,8 +379,86 @@
     list.replaceChildren(...(data[def.list].length
       ? data[def.list].map(d => itemCard(def, d, startEdit))
       : [h('p', { class: 'note', text: 'Nothing added yet.' })]));
-    return h('div', {}, form, h('h3', { text: 'Current items' }), list,
+    return h('div', {}, form,
+      (def.bulk || []).map(cfg => bulkCard(def, cfg)),
+      h('h3', { text: 'Current items' }), list,
       h('p', { class: 'note', text: 'Use Edit to change an item, or Delete to remove it.' }));
+  }
+
+  // Many photos or many video links at once. Each one becomes its own item in the list.
+  function bulkCard(def, cfg) {
+    const title = h('input', { type: 'text', placeholder: cfg.titleLabel || 'Title (optional)' });
+    const extras = {};
+    const extraRows = (cfg.extra || []).map(f => {
+      const el = h('input', { type: 'text', placeholder: f.label });
+      extras[f.k] = el;
+      return h('div', {}, h('label', { text: f.label }), el);
+    });
+    const isPhotos = cfg.kind === 'photos';
+    const picker = isPhotos
+      ? h('input', { type: 'file', accept: 'image/*', multiple: true })
+      : h('textarea', { rows: 5, placeholder: 'https://youtu.be/…\nhttps://youtu.be/… (one link per line)' });
+    const go = h('button', { class: 'btn', type: 'button', text: cfg.button });
+
+    const addItems = async (items, what) => {
+      await run(async () => {
+        await commit('Add ' + what + ' to ' + def.title, d => { items(d); });
+        toast('Added ' + what + '. The app updates in about 1–2 minutes.');
+      });
+    };
+
+    go.addEventListener('click', async () => {
+      const shared = { ...cfg.fixed };
+      for (const [k, el] of Object.entries(extras)) shared[k] = el.value.trim();
+      const caption = title.value.trim();
+      if (isPhotos) {
+        const files = [...picker.files];
+        if (!files.length) { toast('Choose one or more photos first'); return; }
+        go.disabled = true;
+        try {
+          const paths = [];
+          for (let i = 0; i < files.length; i++) {
+            setStatus(`Preparing photo ${i + 1} of ${files.length}…`);
+            const blob = await shrinkToBlob(files[i]);
+            setStatus(`Uploading photo ${i + 1} of ${files.length}…`);
+            paths.push(await uploadBlob(blob));
+          }
+          const base = Date.now();
+          await addItems(d => {
+            paths.forEach((p, i) => d[def.list].push({
+              ...shared, title: caption, image: p, id: uid(), created: new Date(base + i).toISOString()
+            }));
+          }, paths.length + (paths.length === 1 ? ' photo' : ' photos'));
+          picker.value = '';
+        } catch (err) {
+          toast(err.message);
+          setStatus(READY);
+        } finally { go.disabled = false; }
+      } else {
+        const lines = picker.value.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        if (!lines.length) { toast('Paste at least one video link'); return; }
+        const bad = lines.filter(u => !CK.safe(u));
+        if (bad.length) { toast('Each link must start with https:// (check ' + bad.length + ' line' + (bad.length > 1 ? 's' : '') + ')'); return; }
+        const base = Date.now();
+        await addItems(d => {
+          lines.forEach((u, i) => d[def.list].push({
+            ...shared,
+            title: (caption || cfg.untitled || 'Video clip') + (lines.length > 1 ? ' ' + (i + 1) : ''),
+            link: u, id: uid(), created: new Date(base + i).toISOString()
+          }));
+        }, lines.length + (lines.length === 1 ? ' video clip' : ' video clips'));
+        picker.value = '';
+      }
+    });
+
+    return h('div', { class: 'bulk' },
+      h('h3', { text: cfg.heading }),
+      cfg.hint ? h('p', { class: 'note', text: cfg.hint }) : null,
+      h('div', { class: 'row' },
+        h('div', {}, h('label', { text: cfg.titleLabel || 'Title (optional)' }), title),
+        extraRows.length ? h('div', {}, extraRows) : null),
+      h('label', { text: isPhotos ? 'Photos' : 'Video links' }), picker,
+      h('div', { style: 'margin-top:8px' }, go));
   }
 
   function fieldFor(f, pending) {
@@ -386,6 +490,8 @@
     return h('div', {}, h('label', { text: f.label }), el);
   }
 
+  const shorten = v => { const s = String(v || '').trim(); return s.length > 80 ? s.slice(0, 80) + '…' : s; };
+
   function itemCard(def, d, onEdit) {
     const arm = h('button', { class: 'btn danger', type: 'button', text: 'Delete' });
     arm.addEventListener('click', async () => {
@@ -402,7 +508,7 @@
     const editBtn = h('button', { class: 'btn ghost', type: 'button', text: 'Edit', onclick: () => onEdit(d) });
     return h('div', { class: 'card' },
       CK.img(d.image) ? h('img', { class: 'thumb', src: CK.img(d.image), alt: '' }) : null,
-      h('h3', { text: d[def.key] || 'Untitled', style: 'font-size:20px' }),
+      h('h3', { text: shorten(d[def.key]) || 'Untitled', style: 'font-size:20px' }),
       h('p', { class: 'muted', text: def.line(d) }),
       h('div', { class: 'actions' }, editBtn, arm)
     );

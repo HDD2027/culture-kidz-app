@@ -2,7 +2,7 @@
    Check-in and registration are sent to Netlify Forms, so they are never written to this public repository. */
 'use strict';
 (() => {
-  const { $, esc, safe, img, CLASSES, GROUPS, GROUP_HEADINGS, KORNER_SECTIONS, today, byDate, newest, youtubeId, linkLabel } = CK;
+  const { $, esc, safe, img, CLASSES, GROUPS, GROUP_HEADINGS, KORNER_SECTIONS, today, byDate, newest, fmtDate, fmtTime, youtubeId, linkLabel } = CK;
   let C = null;                 // content loaded from data/content.json
   const ci = { classKey: null, picked: new Set(), refs: null };
 
@@ -34,15 +34,16 @@
     const res = await fetch('data/content.json', { cache: 'no-cache' });
     if (!res.ok) throw new Error('Could not load content');
     C = await res.json();
-    C.slides = C.slides || []; C.leaders = C.leaders || []; C.korner = C.korner || [];
-    C.word = C.word || []; C.events = C.events || []; C.kids = C.kids || [];
+    ['slides', 'leaders', 'korner', 'tapin', 'word', 'announcements', 'events', 'messages', 'kids']
+      .forEach(k => { C[k] = C[k] || []; });
   }
 
   /* ---------- nav & routing ---------- */
   const VIEWS = [
     ['home', 'Home'], ['culture', 'What is C.U.L.T.U.R.E.?'], ['village', 'Our Village'],
-    ['checkin', 'Check In'], ['korner', 'Culture Korner'], ['word', 'Getting the Word'],
-    ['events', 'News & Upcoming Events'], ['connect', 'Let’s Get Acquainted']
+    ['checkin', 'Check In'], ['korner', 'Culture Korner'], ['challenges', 'Weekly Challenges'],
+    ['announcements', 'Announcements'], ['events', 'Engagements'], ['messages', 'Messages'],
+    ['connect', 'Let’s Get Social']
   ];
   function buildNav() {
     put('#nav', VIEWS.map(([id, label]) => h('a', { href: '#' + id, 'data-id': id, text: label })));
@@ -53,6 +54,10 @@
     document.querySelectorAll('section[data-view]').forEach(s => { s.hidden = s.dataset.view !== valid; });
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.id === valid));
     window.scrollTo(0, 0);
+    if (valid === 'messages') {
+      // show the newest message first when the thread opens
+      requestAnimationFrame(() => { const t = $('#thread'); t.scrollTop = t.scrollHeight; });
+    }
   }
 
   /* ---------- media helpers ---------- */
@@ -75,12 +80,15 @@
     const u = safe(url);
     return u ? h('a', { class: 'btn blue', href: u, target: '_blank', rel: 'noopener', text: linkLabel(u) }) : null;
   }
+  // One card for a photo, a video, or an announcement/event/message-style post.
   function mediaCard(d) {
+    const when = fmtDate(d.date || d.created);
     return h('div', { class: 'card' },
       videoEmbed(d.link, d.title) || photo(d.image, d.title),
       h('h3', { text: d.title || '', style: 'font-size:22px' }),
-      d.date ? h('p', { class: 'pill', text: d.date }) : null,
-      (d.body || d.details) ? h('p', { text: d.body || d.details }) : null,
+      d.scripture ? h('p', { class: 'verse-plain', text: d.scripture }) : null,
+      when ? h('p', { class: 'pill', text: when }) : null,
+      (d.body || d.details) ? h('p', { text: d.body || d.details, class: 'pre' }) : null,
       videoEmbed(d.link, d.title) ? null : linkButton(d.link)
     );
   }
@@ -151,29 +159,79 @@
     return String(name || '').replace(/[^A-Za-zÀ-ÿ\s]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   }
 
-  /* ---------- Culture Korner, Getting the Word, Events ---------- */
+  /* ---------- Culture Korner ---------- */
   function renderKorner() {
     const out = [];
     for (const sec of KORNER_SECTIONS) {
-      const items = C.korner.filter(d => d.section === sec);
+      const items = newest(C.korner.filter(d => d.section === sec));
+      if (!items.length) continue;
       out.push(h('h2', { text: sec }));
-      if (!items.length) { out.push(h('p', { class: 'empty', text: 'Nothing here yet.' })); continue; }
-      out.push(sec === 'Youth Spotlight'
-        ? carousel(items.map(mediaCard), { auto: true, interval: 5500 })
-        : h('div', { class: 'grid' }, items.map(mediaCard)));
+      if (sec === 'Youth Spotlight') out.push(carousel(items.map(mediaCard), { auto: true, interval: 5500 }));
+      else if (sec === 'Youth Weekly Highlight') out.push(h('div', { class: 'stack' }, items.map(mediaCard)));
+      else out.push(h('div', { class: 'grid' }, items.map(mediaCard)));
     }
-    put('#korner-list', out);
+    put('#korner-list', out.length ? out
+      : h('p', { class: 'empty', text: 'Sunday photos, video clips and highlights will appear here after each service.' }));
+  }
+
+  /* ---------- Weekly Challenges: Tap In With Pastor B and Getting in the Word ---------- */
+  function renderTapIn() {
+    const items = newest(C.tapin);
+    put('#tapin-list', items.length
+      ? h('div', { class: 'stack' }, items.map(mediaCard))
+      : h('p', { class: 'empty', text: 'Tap In With Pastor B will be posted here each week.' }));
   }
   function renderWord() {
     put('#word-list', C.word.length
       ? h('div', { class: 'grid' }, newest(C.word).map(mediaCard))
       : h('p', { class: 'empty', text: 'No messages posted yet. Check back soon.' }));
   }
+
+  /* ---------- Announcements and Engagements ---------- */
+  function renderAnnouncements() {
+    const items = newest(C.announcements);
+    put('#announcements-list', items.length
+      ? h('div', { class: 'grid' }, items.map(mediaCard))
+      : h('p', { class: 'empty', text: 'No announcements posted yet. Check back soon.' }));
+  }
   function renderEvents() {
     const upcoming = byDate(C.events.filter(e => !e.date || e.date >= today()));
     put('#events-list', upcoming.length
       ? h('div', { class: 'grid' }, upcoming.map(mediaCard))
-      : h('p', { class: 'empty', text: 'No upcoming events posted yet.' }));
+      : h('p', { class: 'empty', text: 'No upcoming engagements posted yet.' }));
+  }
+
+  /* ---------- Messages: a text-message style thread ---------- */
+  function dayLabel(d) {
+    const now = new Date();
+    const yest = new Date(now); yest.setDate(now.getDate() - 1);
+    if (d.toDateString() === now.toDateString()) return 'Today';
+    if (d.toDateString() === yest.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+  function renderMessages() {
+    const msgs = [...C.messages]
+      .sort((a, b) => String(a.created || '').localeCompare(String(b.created || '')))
+      .slice(-200);
+    if (!msgs.length) { put('#thread', h('p', { class: 'empty', text: 'No messages yet. Team updates will appear here.' })); return; }
+    const out = [];
+    let lastDay = '';
+    for (const m of msgs) {
+      const d = new Date(m.created || 0);
+      const day = isNaN(d) ? '' : d.toDateString();
+      if (day !== lastDay) {
+        out.push(h('div', { class: 'daysep' }, h('span', { text: isNaN(d) ? '' : dayLabel(d) })));
+        out.push(h('div', { class: 'msg-who', text: 'Culture Kidz Team' }));
+        lastDay = day;
+      }
+      out.push(h('div', { class: 'msg' },
+        h('div', { class: 'bubble' },
+          photo(m.image, '', 'msg-img'),
+          m.body ? h('p', { text: m.body }) : null),
+        h('div', { class: 'msg-time', text: fmtTime(m.created) })
+      ));
+    }
+    put('#thread', out);
   }
 
   /* ---------- Socials, address, map ---------- */
@@ -302,36 +360,52 @@
     } catch (err) { toast(err.message); }
   }
 
-  /* ---------- Let’s Get Acquainted ---------- */
+  /* ---------- Let’s Get Social: visitor details, prayer and visit requests ---------- */
   function renderRegistration() {
     const f = {
       name: h('input', { placeholder: 'Full name', autocomplete: 'name' }),
       cell: h('input', { type: 'tel', placeholder: 'Cell phone', autocomplete: 'tel' }),
       email: h('input', { type: 'email', placeholder: 'Email address', autocomplete: 'email' }),
-      social: h('input', { placeholder: 'Facebook / Instagram / TikTok handle' }),
+      facebook: h('input', { placeholder: 'Facebook name or link' }),
+      instagram: h('input', { placeholder: 'Instagram handle' }),
+      tiktok: h('input', { placeholder: 'TikTok handle' }),
       address: h('input', { placeholder: 'Home address', autocomplete: 'street-address' }),
-      kids: h('input', { placeholder: 'Children’s names and ages (optional)' })
+      kids: h('input', { placeholder: 'Children’s names and ages (optional)' }),
+      prayer: h('textarea', { rows: 3, placeholder: 'How can we pray for you or your family? (optional)' }),
+      visit: h('input', { type: 'checkbox' })
     };
     const form = h('form', { onsubmit: async e => {
       e.preventDefault();
       if (!f.name.value.trim() || !f.cell.value.trim()) { toast('Name and cell phone are required'); return; }
+      const social = [
+        f.facebook.value.trim() && ('Facebook: ' + f.facebook.value.trim()),
+        f.instagram.value.trim() && ('Instagram: ' + f.instagram.value.trim()),
+        f.tiktok.value.trim() && ('TikTok: ' + f.tiktok.value.trim())
+      ].filter(Boolean).join('; ');
       try {
         await sendForm('registration', {
           name: f.name.value.trim(), cell: f.cell.value.trim(), email: f.email.value.trim(),
-          social: f.social.value.trim(), address: f.address.value.trim(), children: f.kids.value.trim()
+          social, address: f.address.value.trim(), children: f.kids.value.trim(),
+          prayer: f.prayer.value.trim(), visit: f.visit.checked ? 'yes' : 'no'
         });
         form.reset();
-        toast('Thank you! Welcome to the family.');
+        toast('Thank you! We’re glad you reached out.');
       } catch (err) { toast(err.message); }
     } },
-      h('h3', { text: 'Register Your Family' }),
+      h('h3', { text: 'Tell Us About You' }),
       h('label', { text: 'Name' }), f.name,
       h('label', { text: 'Cell phone' }), f.cell,
       h('label', { text: 'Email address' }), f.email,
-      h('label', { text: 'Social media' }), f.social,
+      h('label', { text: 'Social media accounts' }),
+      h('div', { class: 'row' }, f.facebook, f.instagram),
+      f.tiktok,
       h('label', { text: 'Home address' }), f.address,
       h('label', { text: 'Children' }), f.kids,
-      h('button', { class: 'btn', type: 'submit', text: 'Register' })
+      h('h3', { text: 'Prayer & Visits', style: 'margin-top:18px' }),
+      h('label', { text: 'Prayer request' }), f.prayer,
+      h('label', { class: 'check' }, f.visit,
+        h('span', { text: 'I would like a visit from the church.' })),
+      h('button', { class: 'btn', type: 'submit', text: 'Send' })
     );
     put('#reg-card', form);
   }
@@ -391,8 +465,11 @@
     renderHome();
     renderLeaders();
     renderKorner();
+    renderTapIn();
     renderWord();
+    renderAnnouncements();
     renderEvents();
+    renderMessages();
     renderContact();
     renderSocials('#socials-connect');
     renderSocials('#socials-footer');

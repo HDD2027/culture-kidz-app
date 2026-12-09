@@ -3,9 +3,9 @@
 The app for members, parents and visitors of Culture Kidz Youth Ministry at Logos & Life Community Church.
 
 - **Home:** welcome message, slideshow gallery (plays on its own and loops), and the theme song player.
-- **What is C.U.L.T.U.R.E.?**, **Our Village** (leaders), **Culture Korner**, **Getting the Word**, **Upcoming Events**.
+- **What is C.U.L.T.U.R.E.?**, **Our Village** (leaders), **Check In**, **Culture Korner** (weekly Sunday photos and video clips, Youth Weekly highlight), **Weekly Challenges** (Tap In With Pastor B and Getting in the Word), **Announcements**, **Engagements**, **Messages** (a text-thread style feed from the team), and **Let’s Get Social**.
 - **Check In:** parents choose a class, select their child(ren), or add a child who isn't listed yet.
-- **Let’s Get Acquainted:** family registration, social links, and the church address with a map link.
+- **Let’s Get Social:** visitor details, social media accounts, prayer requests and visit requests (sent to Netlify Forms), plus the church address with a map link.
 - **Team Dashboard** (`admin.html`): the youth team edits all content here. Changes are saved to this repository.
 
 The app is hosted on **Netlify**, which publishes this repository. Check-in and registration submissions go to **Netlify Forms**, so they are not stored in the repository.
@@ -56,7 +56,8 @@ To remove someone's access, delete them under **Identity** in Netlify. To change
 - **Ministry info:** welcome text, intro, address, map link, and social links.
 - **Home Slides:** photos for the home slideshow.
 - **Leaders:** names, titles, groups and photos.
-- **Culture Korner, Getting the Word, Events:** add, edit or delete. Use a YouTube (or Facebook, Instagram, TikTok) link for videos.
+- **Culture Korner, Tap In With Pastor B, Getting in the Word, Announcements, Engagements, Messages:** add, edit or delete. Use a YouTube (or Facebook, Instagram, TikTok) link for videos.
+- **Many at once:** Culture Korner accepts several Sunday photos in one upload and several video links (one per line). Getting in the Word accepts several graphics in one upload. Video files themselves are too large for this site, so upload clips to YouTube as Unlisted and paste the links.
 - **Children:** the list parents pick from at check-in. Each child can be edited or removed.
 - **Check-ins:** a guide to viewing and exporting check-ins and registrations in Netlify.
 
